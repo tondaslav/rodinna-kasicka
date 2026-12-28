@@ -1,5 +1,15 @@
-const CACHE_NAME = 'rodinna-kasicka-v1';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'rodinna-kasicka-v2';
+const ASSETS = [
+  './',
+  './index.html',
+  './tokens.css',
+  './base.css',
+  './app.css',
+  './cotton.svg',
+  './felt.svg',
+  './manifest.webmanifest',
+  './icon.svg',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

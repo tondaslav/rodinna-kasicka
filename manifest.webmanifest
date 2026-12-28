@@ -1,13 +1,13 @@
 {
   "name": "Rodinná kasička",
   "short_name": "Kasička",
-  "description": "Rodinná aplikace na zapisování sprostých slov – 5 Kč za slovo.",
+  "description": "Přehledná rodinná kasička na zapisování sprostých slov za 5 Kč.",
   "lang": "cs",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6f5f2",
-  "theme_color": "#c2410c",
+  "background_color": "#eae6df",
+  "theme_color": "#eae6df",
   "icons": [
     {
       "src": "./icon.svg",
