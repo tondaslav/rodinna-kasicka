@@ -1,0 +1,110 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      ".read": false,
+      ".write": false,
+      "$roomId": {
+        ".read": "$roomId.length >= 12 && $roomId.length <= 64",
+        ".write": "$roomId.length >= 12 && $roomId.length <= 64",
+        "config": {
+          ".validate": "newData.hasChildren(['rateCzk', 'goalTitle', 'goalAmount'])",
+          "rateCzk": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000"
+          },
+          "goalTitle": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "goalAmount": {
+            ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 1000000"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "members": {
+          "$memberId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'name', 'colorKey']) && $memberId.length <= 40)",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $memberId"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+            },
+            "colorKey": {
+              ".validate": "newData.isString() && newData.val().length <= 16"
+            },
+            "order": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "entries": {
+          "$entryId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'memberId', 'count', 'amountCzk', 'createdAt']) && $entryId.length <= 48)",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $entryId"
+            },
+            "memberId": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "memberNameSnapshot": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            },
+            "count": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 999"
+            },
+            "amountCzk": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000000"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "settledId": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 48)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "settlements": {
+          "$settlementId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'totalCzk', 'totalWords', 'createdAt']) && $settlementId.length <= 48)",
+            "id": {
+              ".validate": "newData.isString() && newData.val() === $settlementId"
+            },
+            "totalCzk": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000"
+            },
+            "totalWords": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
+            },
+            "note": {
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "createdAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

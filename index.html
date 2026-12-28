@@ -92,6 +92,10 @@
             <p id="total-unpaid-czk" class="pot-amount">0&nbsp;Kč</p>
             <span id="total-unpaid-meta" class="pot-meta">0 slov, sazba 5&nbsp;Kč za slovo</span>
           </div>
+          <div class="sync-line" role="status" aria-live="polite">
+            <span id="sync-status-label" class="sync-state-label" data-sync-state="local">Pouze v tomto zařízení</span>
+            <button type="button" id="btn-sync-quick" class="sync-inline-link">Propojit mobily</button>
+          </div>
         </div>
 
         <div class="pot-actions">
@@ -224,15 +228,102 @@
       </div>
     </section>
 
-    <!-- TAB 3: NASTAVENÍ (Members, Rate, Goal, Theme, Backup) -->
+    <!-- TAB 3: NASTAVENÍ (Sync, Members, Rate, Goal, Theme, Backup) -->
     <section
       id="panel-nastaveni"
       role="tabpanel"
       aria-labelledby="tab-nastaveni"
       class="sheet hidden"
     >
+      <!-- Multi-device Live Sync (Firebase Spark Free) -->
+      <div id="sync-section">
+        <div class="section-head">
+          <h2 class="section-title">Propojení zařízení (živá synchronizace)</h2>
+          <span id="sync-settings-badge" class="sync-state-label" data-sync-state="local">Nepřipojeno</span>
+        </div>
+
+        <p class="section-note" style="margin-bottom: var(--space-md);">
+          Propojte mobily celé rodiny přes bezplatnou Firebase Realtime Database (tarif Spark bez platební karty). Zápis na jednom telefonu se hned ukáže ostatním.
+        </p>
+
+        <div id="sync-invite-box" class="invite-box hidden">
+          <div>
+            <p class="field-label">Sdílený odkaz pro rodinu</p>
+            <p id="sync-invite-url" class="invite-url"></p>
+          </div>
+          <div class="action-group">
+            <button type="button" id="btn-share-invite" class="btn btn-ink btn-compact">Sdílet odkaz rodině</button>
+            <button type="button" id="btn-copy-invite" class="btn btn-card btn-compact">Zkopírovat odkaz</button>
+          </div>
+          <span id="sync-share-feedback" class="field-feedback" role="status" aria-live="polite"></span>
+        </div>
+
+        <form id="form-sync" class="form-grid" novalidate aria-label="Nastavení propojení Firebase">
+          <div class="field">
+            <label for="sync-db-url" class="field-label">Adresa Firebase Realtime Database</label>
+            <input
+              type="url"
+              id="sync-db-url"
+              name="dbUrl"
+              inputmode="url"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="https://vas-projekt-default-rtdb.europe-west1.firebasedatabase.app"
+              aria-describedby="sync-db-url-error"
+              class="input"
+            />
+            <span id="sync-db-url-error" class="field-feedback" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="sync-room-code" class="field-label">Tajný kód rodiny (alespoň 12 znaků)</label>
+            <div class="code-row">
+              <input
+                type="text"
+                id="sync-room-code"
+                name="roomCode"
+                minlength="12"
+                maxlength="64"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="rodina-k9x4m2p7q8w3"
+                aria-describedby="sync-room-code-error"
+                class="input"
+              />
+              <button type="button" id="btn-gen-room-code" class="btn btn-card">Vygenerovat kód</button>
+            </div>
+            <span id="sync-room-code-error" class="field-feedback" role="alert"></span>
+          </div>
+
+          <div class="action-group">
+            <button type="submit" id="btn-connect-sync" class="btn btn-ink">Připojit a synchronizovat</button>
+            <button type="button" id="btn-disconnect-sync" class="btn btn-card hidden">Odpojit toto zařízení</button>
+          </div>
+
+          <p id="sync-form-feedback" class="field-feedback" role="status" aria-live="polite"></p>
+        </form>
+
+        <details class="disclosure" style="margin-top: var(--space-sm);">
+          <summary>Jak zdarma založit Firebase databázi (bez karty, 2 minuty)</summary>
+          <ol class="steps-list">
+            <li>Otevřete <a href="https://console.firebase.google.com/" target="_blank" rel="noopener noreferrer">Firebase Console</a> a vytvořte projekt (ponechte bezplatný tarif Spark bez fakturace).</li>
+            <li>V menu zvolte <strong>Build</strong>, pak <strong>Realtime Database</strong> a klikněte na <strong>Create Database</strong> (region např. Evropa).</li>
+            <li>Přepněte na záložku <strong>Rules</strong>, vložte připravená pravidla (tlačítko níže) a klikněte na <strong>Publish</strong>.</li>
+            <li>Zkopírujte adresu databáze nahoře (končí na <code>.firebasedatabase.app</code>), vložte ji sem, vygenerujte kód a pošlete odkaz rodině.</li>
+          </ol>
+          <div style="margin-top: var(--space-sm);">
+            <button type="button" id="btn-copy-rules" class="btn btn-card btn-compact">Zkopírovat bezpečnostní pravidla</button>
+            <span id="sync-rules-feedback" class="field-feedback" role="status" aria-live="polite" style="display: block; margin-top: var(--space-2xs);"></span>
+          </div>
+        </details>
+      </div>
+
       <!-- Members management -->
-      <div>
+      <div class="sheet-section">
         <div class="section-head">
           <h2 class="section-title">Členové rodiny</h2>
           <span class="section-note">Přidejte, přejmenujte nebo odeberte členy</span>
@@ -544,7 +635,29 @@
     </div>
   </dialog>
 
-  <script>
+  <script type="module">
+    import {
+      DEFAULT_FIREBASE_DB_URL,
+      normalizeDbUrl,
+      normalizeRoomCode,
+      generateRoomCode,
+      loadSyncConfig,
+      saveSyncConfig,
+      clearSyncConfig,
+      buildInviteUrl,
+      connectSync,
+      disconnectSync,
+      isSyncActive,
+      syncPutEntry,
+      syncDeleteEntry,
+      syncPutMember,
+      syncDeleteMember,
+      syncPutConfig,
+      syncApplySettlement,
+      syncUndoSettlement,
+      syncReplaceAll,
+    } from './sync.js';
+
     (() => {
       'use strict';
 
@@ -986,6 +1099,89 @@
         return { unpaidCzk, unpaidWords, allCzk, allWords, settledTotalCzk, byMember };
       }
 
+      // Sync refs
+      const elSyncStatusLabel = document.getElementById('sync-status-label');
+      const elBtnSyncQuick = document.getElementById('btn-sync-quick');
+      const elSyncSettingsBadge = document.getElementById('sync-settings-badge');
+      const elSyncInviteBox = document.getElementById('sync-invite-box');
+      const elSyncInviteUrl = document.getElementById('sync-invite-url');
+      const elBtnShareInvite = document.getElementById('btn-share-invite');
+      const elBtnCopyInvite = document.getElementById('btn-copy-invite');
+      const elSyncShareFeedback = document.getElementById('sync-share-feedback');
+      const formSync = document.getElementById('form-sync');
+      const elSyncDbUrl = document.getElementById('sync-db-url');
+      const elSyncDbUrlErr = document.getElementById('sync-db-url-error');
+      const elSyncRoomCode = document.getElementById('sync-room-code');
+      const elSyncRoomCodeErr = document.getElementById('sync-room-code-error');
+      const elBtnGenRoomCode = document.getElementById('btn-gen-room-code');
+      const elBtnDisconnectSync = document.getElementById('btn-disconnect-sync');
+      const elSyncFormFeedback = document.getElementById('sync-form-feedback');
+      const elBtnCopyRules = document.getElementById('btn-copy-rules');
+      const elSyncRulesFeedback = document.getElementById('sync-rules-feedback');
+
+      let syncConfig = loadSyncConfig();
+      let currentSyncState = 'local';
+
+      function updateSyncUi(statusObj) {
+        currentSyncState = statusObj.state;
+        elSyncStatusLabel.dataset.syncState = statusObj.state;
+        elSyncStatusLabel.textContent = statusObj.message;
+
+        elSyncSettingsBadge.dataset.syncState = statusObj.state;
+        elSyncSettingsBadge.textContent = statusObj.state === 'connected'
+          ? 'Živě propojeno'
+          : (statusObj.state === 'connecting' ? 'Připojování…' : (statusObj.state === 'error' ? 'Chyba připojení' : 'Nepřipojeno'));
+
+        const connectedOrConfigured = Boolean(syncConfig.dbUrl && syncConfig.roomCode && syncConfig.roomCode.length >= 12);
+        elBtnSyncQuick.textContent = connectedOrConfigured ? 'Pozvat rodinu' : 'Propojit mobily';
+        elBtnDisconnectSync.classList.toggle('hidden', !connectedOrConfigured);
+
+        if (connectedOrConfigured) {
+          elSyncInviteUrl.textContent = buildInviteUrl(syncConfig.dbUrl, syncConfig.roomCode);
+          elSyncInviteBox.classList.remove('hidden');
+        } else {
+          elSyncInviteBox.classList.add('hidden');
+        }
+      }
+
+      async function shareOrCopyInviteLink(useNativeShare = true) {
+        if (!syncConfig.dbUrl || !syncConfig.roomCode) {
+          switchTab('nastaveni');
+          elSyncDbUrl.focus();
+          return;
+        }
+        const inviteUrl = buildInviteUrl(syncConfig.dbUrl, syncConfig.roomCode);
+        if (useNativeShare && navigator.share) {
+          try {
+            await navigator.share({
+              title: 'Rodinná kasička',
+              text: 'Připoj se do naší společné Rodinné kasičky (5 Kč za sprosté slovo):',
+              url: inviteUrl,
+            });
+            elSyncShareFeedback.textContent = 'Odkaz byl sdílen.';
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(inviteUrl);
+          elSyncShareFeedback.textContent = 'Odkaz pro rodinu zkopírován do schránky.';
+          showUndoStatus('Odkaz pro rodinu zkopírován. Pošlete ho ostatním do zprávy.');
+        } catch {
+          switchTab('nastaveni');
+          elSyncShareFeedback.textContent = 'Zkopírujte prosím odkaz výše ručně.';
+        }
+      }
+
+      function safeSync(promise) {
+        if (promise && typeof promise.catch === 'function') {
+          promise.catch(() => {
+            updateSyncUi({ state: 'error', message: 'Nepodařilo se odeslat změnu do Firebase.' });
+          });
+        }
+      }
+
       function getMemberDisplayName(entry) {
         const m = state.members.find((x) => x.id === entry.memberId);
         return m ? m.name : (entry.memberNameSnapshot || 'Bývalý člen');
@@ -1008,12 +1204,14 @@
         state.entries.unshift(entry);
         saveState();
         render();
+        if (isSyncActive()) safeSync(syncPutEntry(entry));
 
         const notePart = entry.note ? `, „${entry.note}“` : '';
         showUndoStatus(`Připsáno +${formatCzk(amountCzk)} pro ${member.name}${notePart}.`, () => {
           state.entries = state.entries.filter((item) => item.id !== entry.id);
           saveState();
           render();
+          if (isSyncActive()) safeSync(syncDeleteEntry(entry.id));
           showUndoStatus(`Zápis pro ${member.name} byl vrácen zpět.`);
         });
       }
@@ -1024,12 +1222,14 @@
         const [removed] = state.entries.splice(idx, 1);
         saveState();
         render();
+        if (isSyncActive()) safeSync(syncDeleteEntry(entryId));
 
         const who = getMemberDisplayName(removed);
         showUndoStatus(`Smazán zápis pro ${who} (${formatCzk(removed.amountCzk)}).`, () => {
           state.entries.splice(Math.min(idx, state.entries.length), 0, removed);
           saveState();
           render();
+          if (isSyncActive()) safeSync(syncPutEntry(removed));
           showUndoStatus('Záznam byl obnoven.');
         });
       }
@@ -1447,6 +1647,7 @@
                 state.members = state.members.filter((m) => m.id !== member.id);
                 saveState();
                 render();
+                if (isSyncActive()) safeSync(syncDeleteMember(member.id));
               },
             });
           });
@@ -1482,14 +1683,16 @@
           elNewMemberName.focus();
           return;
         }
-        state.members.push({
+        const createdMember = {
           id: makeId('m'),
           name: elNewMemberName.value.trim(),
           colorKey: newMemberColor,
-        });
+        };
+        state.members.push(createdMember);
         elNewMemberName.value = '';
         saveState();
         render();
+        if (isSyncActive()) safeSync(syncPutMember(createdMember, state.members.length - 1));
       });
 
       // Edit Member Modal
@@ -1532,12 +1735,14 @@
           elEditMemberName.focus();
           return;
         }
-        const target = state.members.find((m) => m.id === elEditMemberId.value);
-        if (target) {
+        const idx = state.members.findIndex((m) => m.id === elEditMemberId.value);
+        if (idx !== -1) {
+          const target = state.members[idx];
           target.name = elEditMemberName.value.trim();
           target.colorKey = editMemberColor;
           saveState();
           render();
+          if (isSyncActive()) safeSync(syncPutMember(target, idx));
         }
         dlgEditMember.close();
       });
@@ -1668,6 +1873,7 @@
         saveState();
         dlgSettle.close();
         render();
+        if (isSyncActive()) safeSync(syncApplySettlement(settlement, affectedIds));
 
         showUndoStatus(`Kasička vyplacena (${formatCzk(settlement.totalCzk)}).`, () => {
           state.settlements = state.settlements.filter((s) => s.id !== settlementId);
@@ -1677,6 +1883,7 @@
           });
           saveState();
           render();
+          if (isSyncActive()) safeSync(syncUndoSettlement(settlementId, affectedIds));
           showUndoStatus('Vyplacení kasičky bylo vráceno zpět.');
         });
       });
@@ -1723,6 +1930,7 @@
         state.goalTitle = elSettingGoalTitle.value.trim().slice(0, 60) || 'Rodinný cíl';
         saveState();
         render();
+        if (isSyncActive()) safeSync(syncPutConfig(state));
         elSettingsSavedNote.textContent = `Uloženo: ${formatCzk(state.rateCzk)} za slovo, cíl ${formatCzk(state.goalAmount)}.`;
       });
 
@@ -1762,6 +1970,7 @@
           state = sanitizeState(parsed);
           saveState();
           render();
+          if (isSyncActive()) safeSync(syncReplaceAll(state));
           elImportError.textContent = '';
           elImportText.value = '';
           elBackupStatus.textContent = 'Data ze zálohy byla úspěšně načtena.';
@@ -1798,10 +2007,116 @@
             state = createDefaultState();
             saveState();
             render();
+            if (isSyncActive()) safeSync(syncReplaceAll(state));
             switchTab('kasicka');
             showUndoStatus('Kasička byla vymazána a obnovena od nuly.');
           },
         });
+      });
+
+      // Live Firebase Sync Form & Invite Actions
+      async function startSyncConnection(cfg) {
+        elSyncDbUrl.value = cfg.dbUrl || DEFAULT_FIREBASE_DB_URL || '';
+        elSyncRoomCode.value = cfg.roomCode || '';
+
+        if (!cfg.dbUrl || !cfg.roomCode || cfg.roomCode.length < 12) {
+          await disconnectSync();
+          updateSyncUi({ state: 'local', message: 'Pouze v tomto zařízení' });
+          return false;
+        }
+
+        return connectSync({
+          dbUrl: cfg.dbUrl,
+          roomCode: cfg.roomCode,
+          getLocalState: () => state,
+          onRemoteState: (remoteRaw) => {
+            state = sanitizeState(remoteRaw);
+            saveState();
+            render();
+          },
+          onStatus: (statusObj) => {
+            updateSyncUi(statusObj);
+          },
+        });
+      }
+
+      elBtnSyncQuick.addEventListener('click', () => {
+        if (syncConfig.dbUrl && syncConfig.roomCode && syncConfig.roomCode.length >= 12) {
+          shareOrCopyInviteLink(true);
+        } else {
+          switchTab('nastaveni');
+          elSyncDbUrl.focus();
+        }
+      });
+
+      elBtnShareInvite.addEventListener('click', () => shareOrCopyInviteLink(true));
+      elBtnCopyInvite.addEventListener('click', () => shareOrCopyInviteLink(false));
+
+      elBtnGenRoomCode.addEventListener('click', () => {
+        elSyncRoomCode.value = generateRoomCode();
+        setFieldError(elSyncRoomCode, elSyncRoomCodeErr, '');
+      });
+
+      elSyncDbUrl.addEventListener('input', () => {
+        if (elSyncDbUrl.getAttribute('aria-invalid') === 'true') setFieldError(elSyncDbUrl, elSyncDbUrlErr, '');
+      });
+      elSyncRoomCode.addEventListener('input', () => {
+        if (elSyncRoomCode.getAttribute('aria-invalid') === 'true') setFieldError(elSyncRoomCode, elSyncRoomCodeErr, '');
+      });
+
+      formSync.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        elSyncFormFeedback.textContent = '';
+
+        const cleanUrl = normalizeDbUrl(elSyncDbUrl.value);
+        if (!cleanUrl) {
+          setFieldError(elSyncDbUrl, elSyncDbUrlErr, 'Zadejte platnou https adresu končící na .firebasedatabase.app nebo .firebaseio.com.');
+          elSyncDbUrl.focus();
+          return;
+        }
+        setFieldError(elSyncDbUrl, elSyncDbUrlErr, '');
+
+        let cleanRoom = normalizeRoomCode(elSyncRoomCode.value);
+        if (!cleanRoom) {
+          cleanRoom = generateRoomCode();
+          elSyncRoomCode.value = cleanRoom;
+        }
+        if (cleanRoom.length < 12) {
+          setFieldError(elSyncRoomCode, elSyncRoomCodeErr, 'Kód rodiny musí mít alespoň 12 znaků (písmena, čísla, pomlčka).');
+          elSyncRoomCode.focus();
+          return;
+        }
+        setFieldError(elSyncRoomCode, elSyncRoomCodeErr, '');
+
+        syncConfig = saveSyncConfig({ dbUrl: cleanUrl, roomCode: cleanRoom });
+        elSyncFormFeedback.textContent = 'Připojování k Firebase…';
+        const ok = await startSyncConnection(syncConfig);
+        if (ok) {
+          elSyncFormFeedback.textContent = 'Připojeno. Teď pošlete sdílený odkaz výše ostatním v rodině.';
+        } else {
+          elSyncFormFeedback.textContent = 'Připojení se nepodařilo. Zkontrolujte adresu databáze a pravidla.';
+        }
+      });
+
+      elBtnDisconnectSync.addEventListener('click', async () => {
+        await disconnectSync();
+        syncConfig = clearSyncConfig();
+        elSyncDbUrl.value = DEFAULT_FIREBASE_DB_URL || '';
+        elSyncRoomCode.value = '';
+        elSyncFormFeedback.textContent = 'Zařízení bylo odpojeno. Lokální data v prohlížeči zůstala zachována.';
+        updateSyncUi({ state: 'local', message: 'Pouze v tomto zařízení' });
+      });
+
+      elBtnCopyRules.addEventListener('click', async () => {
+        try {
+          const res = await fetch('./database.rules.json');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const rulesText = await res.text();
+          await navigator.clipboard.writeText(rulesText);
+          elSyncRulesFeedback.textContent = 'Bezpečnostní pravidla zkopírována do schránky. Vložte je ve Firebase Console do záložky Rules a klikněte na Publish.';
+        } catch {
+          elSyncRulesFeedback.textContent = 'Otevřete soubor database.rules.json v repozitáři a zkopírujte jeho obsah do Firebase Rules.';
+        }
       });
 
       // Navigation helpers & filters
@@ -1827,10 +2142,11 @@
         });
       }
 
-      // Initialize tab from URL hash
+      // Initialize tab from URL hash & boot live sync if configured
       const initialHash = window.location.hash.replace(/^#/, '');
       switchTab(tabPanels[initialHash] ? initialHash : 'kasicka', false);
       render();
+      startSyncConnection(syncConfig);
     })();
   </script>
 </body>

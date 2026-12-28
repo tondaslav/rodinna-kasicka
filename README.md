@@ -1,18 +1,14 @@
 # Rodinná kasička
 
-Jednoduchá bezplatná webová aplikace pro rodinu na zapisování sprostých slov (**5 Kč za slovo**).
+Jednoduchá bezplatná webová aplikace pro rodinu na zapisování sprostých slov (**5 Kč za slovo**) s volitelnou **živou synchronizací mezi všemi mobily přes Firebase Realtime Database (tarif Spark zdarma, bez platební karty)**.
 
 - **Živá aplikace (GitHub Pages):** https://tondaslav.github.io/rodinna-kasicka/
-- **100 % zdarma a offline:** běží čistě v prohlížeči, data se ukládají lokálně do `localStorage` bez serveru a bez fakturace.
 - **Lze přidat na plochu telefonu (PWA):** na mobilu stačí zvolit *Přidat na plochu* / *Instalovat aplikaci*.
 
-## Funkce
+## Jak zapnout živé propojení pro celou rodinu (zdarma, bez karty)
 
-- Rychlý zápis `+5 Kč` jedním klepnutím pro každého člena rodiny
-- Podrobný zápis více slov najednou s volitelnou poznámkou
-- Vizuální kasička s mincemi a průběhem plnění rodinného cíle (např. společná pizza nebo zmrzlina)
-- Žebříček hříšníků (aktuální kasička i celková historie)
-- Historie zápisů s filtrováním, vyhledáváním a možností vrácení zpět (Undo)
-- Vyplacení kasičky s rozpisem po členech a archivem minulých vyplacení
-- Export a import zálohy v JSON pro přenos mezi zařízeními
-- Světlý i tmavý režim
+1. Otevřete [Firebase Console](https://console.firebase.google.com/) a založte nový projekt (tarif **Spark** je trvale zdarma a nevyžaduje platební kartu).
+2. V levém menu zvolte **Build → Realtime Database → Create Database** (region např. `europe-west1`).
+3. V záložce **Rules (Pravidla)** vložte obsah souboru [`database.rules.json`](./database.rules.json) a klikněte na **Publish**.
+4. Zkopírujte URL databáze (např. `https://vas-projekt-default-rtdb.europe-west1.firebasedatabase.app`) a vložte ji v aplikaci do **Nastavení → Propojení zařízení**.
+5. Klikněte na **Sdílet odkaz rodině** a pošlete vygenerovaný odkaz zbytku rodiny — jejich telefony se po otevření odkazu propojí automaticky.
