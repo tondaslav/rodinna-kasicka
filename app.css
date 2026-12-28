@@ -967,20 +967,13 @@ dialog.dialog-sm {
   padding-left: var(--space-lg);
 }
 
-/* Focused Tally Home Screen & Voice Bar */
+/* Focused Tally Home Screen & One-Tap Voice Control */
 .tally-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-md);
-}
-
-.tally-total-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
-  min-width: 0;
+  gap: var(--space-xs) var(--space-md);
 }
 
 .tally-total-line {
@@ -1000,79 +993,102 @@ dialog.dialog-sm {
   color: var(--color-ink);
 }
 
-.voice-panel {
+.voice-trigger {
   margin-top: var(--space-md);
+  width: 100%;
+  min-height: 68px;
   padding: var(--space-sm) var(--space-md);
-  border-radius: var(--radius-stock);
-  background-color: var(--color-paper-2);
+  border-radius: var(--radius-sheet);
+  background-color: var(--color-board);
+  color: var(--color-board-type);
+  box-shadow: var(--cast-stock);
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-md);
+  text-align: left;
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
 
-.voice-panel[data-voice-state="listening"] {
-  box-shadow: inset 0 0 0 1px var(--color-focus);
+.voice-trigger:hover:not(:disabled) {
+  background-color: var(--color-board-hover);
+  transform: translateY(-1px);
 }
 
-.voice-status-col {
+.voice-trigger:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.voice-trigger[aria-pressed="true"] {
+  background-color: var(--color-paid);
+  color: var(--color-danger-ink);
+}
+
+.voice-mic-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-cotton);
+  color: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.voice-trigger[aria-pressed="true"] .voice-mic-wrap {
+  animation: micPulse 1.3s var(--ease-in-out) infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.85;
+  }
+}
+
+.voice-trigger-text {
   min-width: 0;
-  flex: 1 1 13rem;
+  flex: 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-3xs);
 }
 
-.voice-status-text {
-  font-size: var(--text-sm);
-  font-weight: var(--label-weight);
-  color: var(--color-ink);
+.voice-trigger-title {
+  font-size: var(--text-base);
+  font-weight: var(--display-weight);
+  line-height: 1.25;
+}
+
+.voice-trigger-sub {
+  font-size: var(--text-xs);
+  opacity: 0.84;
   overflow-wrap: break-word;
 }
 
-.voice-status-text.is-error {
-  color: var(--color-danger);
+.voice-feedback {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-stock);
+  background-color: var(--color-paper-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
 }
 
-.voice-hint-text {
-  font-size: var(--text-xs);
-  color: var(--color-muted);
+.voice-feedback.is-error {
+  box-shadow: inset 0 0 0 1px var(--color-danger);
 }
 
-.voice-controls {
+.voice-feedback-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm);
-}
-
-.voice-toggle {
-  display: inline-flex;
-  align-items: center;
   gap: var(--space-xs);
-  font-size: var(--text-xs);
-  color: var(--color-ink-2);
-  cursor: pointer;
-  min-height: 36px;
-  user-select: none;
-}
-
-.voice-toggle input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--color-board);
-  cursor: pointer;
-}
-
-.btn-voice-active {
-  background-color: var(--color-paid);
-  color: var(--color-danger-ink);
-  box-shadow: var(--cast-stock);
-}
-
-.btn-voice-active:hover:not(:disabled) {
-  opacity: 0.92;
 }
 
 /* Tally mark strokes inside ledger rows */
@@ -1093,6 +1109,12 @@ dialog.dialog-sm {
 
 .ledger-tallies {
   margin-top: var(--space-lg);
+}
+
+.tally-foot {
+  margin-top: var(--space-md);
+  display: flex;
+  justify-content: flex-end;
 }
 
 .btn-more-dots {

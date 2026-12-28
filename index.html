@@ -77,7 +77,7 @@
   <main id="main-content" tabindex="-1" class="wrap workspace">
     <h1 class="visually-hidden">Rodinná kasička</h1>
 
-    <!-- TAB 1: ZAPSAT (Focused instant tally-mark screen + voice control) -->
+    <!-- TAB 1: ZAPSAT (Focused instant tally-mark screen + one-tap voice control) -->
     <section
       id="panel-kasicka"
       role="tabpanel"
@@ -85,39 +85,35 @@
       class="sheet"
     >
       <div class="tally-top">
-        <div class="tally-total-group">
-          <div class="tally-total-line">
-            <p id="total-unpaid-czk" class="tally-total-amount">0&nbsp;Kč</p>
-            <span id="total-unpaid-meta" class="pot-meta">0 čárek, 5&nbsp;Kč za čárku</span>
-          </div>
-          <div class="sync-line" role="status" aria-live="polite">
-            <span id="sync-status-label" class="sync-state-label" data-sync-state="local">Pouze v tomto zařízení</span>
-            <button type="button" id="btn-sync-quick" class="sync-inline-link">Propojit mobily</button>
-          </div>
+        <div class="tally-total-line">
+          <p id="total-unpaid-czk" class="tally-total-amount">0&nbsp;Kč</p>
+          <span id="total-unpaid-meta" class="pot-meta">0 čárek, 5&nbsp;Kč za čárku</span>
         </div>
+        <div class="sync-line" role="status" aria-live="polite" style="margin-top: 0;">
+          <span id="sync-status-label" class="sync-state-label" data-sync-state="local">Pouze v tomto zařízení</span>
+          <button type="button" id="btn-sync-quick" class="sync-inline-link">Propojit mobily</button>
+        </div>
+      </div>
 
-        <button type="button" id="btn-voice-toggle" class="btn btn-ink" aria-pressed="false">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- Single Big Tactile Voice Button -->
+      <button type="button" id="btn-voice-toggle" class="voice-trigger" aria-pressed="false">
+        <span class="voice-mic-wrap" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
             <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
             <line x1="12" y1="19" x2="12" y2="22" />
           </svg>
-          <span id="btn-voice-label">Hlasem</span>
-        </button>
-      </div>
+        </span>
+        <span class="voice-trigger-text">
+          <span id="btn-voice-title" class="voice-trigger-title">Říct čárku hlasem</span>
+          <span id="btn-voice-sub" class="voice-trigger-sub">Klepněte a řekněte např. „Vilém čárka“</span>
+        </span>
+      </button>
 
-      <!-- Voice Control Status & Hands-free Toggle -->
-      <div id="voice-panel" class="voice-panel" data-voice-state="idle">
-        <div class="voice-status-col" role="status" aria-live="polite">
-          <span id="voice-status-text" class="voice-status-text">Hlasové zapisování připraveno</span>
-          <span id="voice-hint-text" class="voice-hint-text">Klikněte na Hlasem a řekněte např. „Vilém čárka“.</span>
-        </div>
-        <div class="voice-controls">
-          <label class="voice-toggle">
-            <input type="checkbox" id="voice-continuous" name="voiceContinuous" />
-            <span>Poslouchat dál</span>
-          </label>
-        </div>
+      <!-- Smart Voice Feedback / Quick-Fix Strip -->
+      <div id="voice-feedback" class="voice-feedback hidden" role="status" aria-live="polite">
+        <span id="voice-feedback-text"></span>
+        <div id="voice-feedback-actions" class="voice-feedback-actions"></div>
       </div>
 
       <!-- Main Family Tally List -->
@@ -134,6 +130,10 @@
       <div id="undo-strip" role="status" aria-live="polite" aria-atomic="true" class="undo-strip hidden">
         <span id="undo-message"></span>
         <button type="button" id="btn-undo-action" class="btn btn-card btn-compact hidden">Vrátit zpět</button>
+      </div>
+
+      <div class="tally-foot">
+        <button type="button" id="btn-quick-add-member" class="btn btn-link btn-compact">+ Přidat člena rodiny</button>
       </div>
     </section>
 
@@ -955,11 +955,11 @@
 
       // Voice refs
       const elBtnVoiceToggle = document.getElementById('btn-voice-toggle');
-      const elBtnVoiceLabel = document.getElementById('btn-voice-label');
-      const elVoicePanel = document.getElementById('voice-panel');
-      const elVoiceStatusText = document.getElementById('voice-status-text');
-      const elVoiceHintText = document.getElementById('voice-hint-text');
-      const elVoiceContinuous = document.getElementById('voice-continuous');
+      const elBtnVoiceTitle = document.getElementById('btn-voice-title');
+      const elBtnVoiceSub = document.getElementById('btn-voice-sub');
+      const elVoiceFeedback = document.getElementById('voice-feedback');
+      const elVoiceFeedbackText = document.getElementById('voice-feedback-text');
+      const elVoiceFeedbackActions = document.getElementById('voice-feedback-actions');
 
       // Přehled refs
       const elStatUnpaid = document.getElementById('stat-unpaid');
@@ -1303,18 +1303,18 @@
       function updateVoiceHint() {
         const sample = getVoiceSampleName();
         if (!isSpeechSupported()) {
-          elVoiceStatusText.textContent = 'Hlasové ovládání není v tomto prohlížeči dostupné';
-          elVoiceHintText.textContent = 'Pro hlasové zadávání otevřete stránku v Chrome nebo Safari.';
+          elBtnVoiceTitle.textContent = 'Hlasové ovládání nedostupné';
+          elBtnVoiceSub.textContent = 'Pro hlasové zapisování otevřete stránku v Chrome nebo Safari.';
           elBtnVoiceToggle.disabled = true;
-          elVoiceContinuous.disabled = true;
           return;
         }
-        if (elVoicePanel.dataset.voiceState === 'listening') {
-          elVoiceHintText.textContent = elVoiceContinuous.checked
-            ? `Poslouchám nepřetržitě. Řekněte „${sample} čárka“ (nebo „${sample} dvě čárky“).`
-            : `Řekněte např. „${sample} čárka“ nebo „${sample} dvě čárky“.`;
+        const listening = elBtnVoiceToggle.getAttribute('aria-pressed') === 'true';
+        if (listening) {
+          elBtnVoiceTitle.textContent = 'Poslouchám… mluvte teď';
+          elBtnVoiceSub.textContent = `Řekněte např. „${sample} čárka“ (klepnutím zastavíte)`;
         } else {
-          elVoiceHintText.textContent = `Klikněte na Hlasem a řekněte např. „${sample} čárka“.`;
+          elBtnVoiceTitle.textContent = 'Říct čárku hlasem';
+          elBtnVoiceSub.textContent = `Klepněte a řekněte např. „${sample} čárka“`;
         }
       }
 
@@ -2202,67 +2202,144 @@
       });
 
       // Voice control wiring ("Vilém čárka")
+      function hideVoiceFeedback() {
+        elVoiceFeedback.classList.add('hidden');
+        elVoiceFeedback.classList.remove('is-error');
+        elVoiceFeedbackText.textContent = '';
+        elVoiceFeedbackActions.textContent = '';
+      }
+
+      function showVoiceFeedback(text, { isError = false, actions = [] } = {}) {
+        elVoiceFeedbackText.textContent = text;
+        elVoiceFeedback.classList.toggle('is-error', isError);
+        elVoiceFeedbackActions.textContent = '';
+        actions.forEach(({ label, primary, onClick }) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = primary ? 'btn btn-ink btn-compact' : 'btn btn-card btn-compact';
+          btn.textContent = label;
+          btn.addEventListener('click', onClick);
+          elVoiceFeedbackActions.appendChild(btn);
+        });
+        elVoiceFeedback.classList.remove('hidden');
+      }
+
       const voiceController = createVoiceController({
         getMembers: () => state.members,
-        onMatch: ({ member, count, transcript }) => {
-          elVoiceStatusText.classList.remove('is-error');
-          elVoiceStatusText.textContent = `Zapsáno hlasem: ${member.name}, +${formatTallies(count)} („${transcript}“)`;
-          addSwearEntry(member.id, count, '');
+        onCommand: (cmd) => {
+          hideVoiceFeedback();
+          if (cmd.type === 'undo') {
+            if (typeof lastUndoFn === 'function') {
+              const fn = lastUndoFn;
+              lastUndoFn = null;
+              elUndoStrip.classList.add('hidden');
+              fn();
+            } else {
+              showVoiceFeedback('Není co vrátit zpět.');
+            }
+            return;
+          }
+
+          if (cmd.type === 'add') {
+            addSwearEntry(cmd.member.id, cmd.count, '');
+            return;
+          }
+
+          if (cmd.type === 'unknown-member') {
+            const name = cmd.suggestedName.slice(0, 24);
+            showVoiceFeedback(`Slyšel jsem „${cmd.transcript}“, ale „${name}“ ještě není v rodině.`, {
+              actions: [
+                {
+                  label: `Přidat „${name}“ a zapsat ${formatTallies(cmd.count)}`,
+                  primary: true,
+                  onClick: () => {
+                    const created = {
+                      id: makeId('m'),
+                      name,
+                      colorKey: COLOR_SLOTS[state.members.length % COLOR_SLOTS.length].key,
+                    };
+                    state.members.push(created);
+                    saveState();
+                    if (isSyncActive()) safeSync(syncPutMember(created, state.members.length - 1));
+                    hideVoiceFeedback();
+                    addSwearEntry(created.id, cmd.count, '');
+                  },
+                },
+                {
+                  label: 'Zkusit znovu',
+                  onClick: () => {
+                    hideVoiceFeedback();
+                    voiceController.start();
+                  },
+                },
+              ],
+            });
+          }
         },
         onInterim: (text) => {
-          elVoiceStatusText.classList.remove('is-error');
-          elVoiceStatusText.textContent = text ? `Slyším: „${text}“` : 'Naslouchám…';
+          if (text) {
+            elBtnVoiceSub.textContent = `Slyším: „${text}“`;
+          }
         },
         onNoMatch: (heard) => {
-          const names = state.members.map((m) => m.name).join(', ');
-          elVoiceStatusText.classList.add('is-error');
-          elVoiceStatusText.textContent = heard
-            ? `Nerozpoznáno: „${heard}“. Zkuste jméno (${names}) a slovo „čárka“.`
-            : 'Nerozpoznáno. Řekněte jméno člena a slovo „čárka“.';
+          const actions = state.members.slice(0, 6).map((m) => ({
+            label: `+ ${m.name}`,
+            onClick: () => {
+              hideVoiceFeedback();
+              addSwearEntry(m.id, 1, '');
+            },
+          }));
+          actions.push({
+            label: 'Zkusit znovu',
+            primary: true,
+            onClick: () => {
+              hideVoiceFeedback();
+              voiceController.start();
+            },
+          });
+          showVoiceFeedback(
+            heard ? `Slyšel jsem „${heard}“. Komu zapsat čárku?` : 'Nepodařilo se rozpoznat jméno. Komu zapsat čárku?',
+            { isError: true, actions }
+          );
         },
         onStateChange: (vState) => {
           const isListening = vState === 'listening';
-          elVoicePanel.dataset.voiceState = vState;
           elBtnVoiceToggle.setAttribute('aria-pressed', String(isListening));
-          elBtnVoiceToggle.classList.toggle('btn-voice-active', isListening);
-          elBtnVoiceToggle.classList.toggle('btn-ink', !isListening);
-          elBtnVoiceLabel.textContent = isListening ? 'Zastavit' : 'Hlasem';
-          if (isListening) {
-            elVoiceStatusText.classList.remove('is-error');
-            elVoiceStatusText.textContent = 'Naslouchám…';
-          }
+          if (isListening) hideVoiceFeedback();
           updateVoiceHint();
         },
         onError: (msg) => {
-          elVoiceStatusText.classList.add('is-error');
-          elVoiceStatusText.textContent = msg;
+          showVoiceFeedback(msg, {
+            isError: true,
+            actions: [
+              {
+                label: 'Zkusit znovu',
+                primary: true,
+                onClick: () => {
+                  hideVoiceFeedback();
+                  voiceController.start();
+                },
+              },
+            ],
+          });
         },
       });
 
       elBtnVoiceToggle.addEventListener('click', () => {
         if (voiceController.isListening()) {
           voiceController.stop();
-          elVoiceStatusText.classList.remove('is-error');
-          elVoiceStatusText.textContent = 'Hlasové zapisování zastaveno';
         } else {
-          voiceController.setContinuous(elVoiceContinuous.checked);
           voiceController.start();
-        }
-      });
-
-      elVoiceContinuous.addEventListener('change', () => {
-        voiceController.setContinuous(elVoiceContinuous.checked);
-        if (voiceController.isListening()) {
-          voiceController.stop();
-          voiceController.start();
-        } else {
-          updateVoiceHint();
         }
       });
 
       // Navigation helpers & filters
       elBtnOpenSettle.addEventListener('click', openSettleDialog);
       document.getElementById('btn-go-add-member').addEventListener('click', () => {
+        switchTab('nastaveni');
+        elNewMemberName.focus();
+      });
+      document.getElementById('btn-quick-add-member').addEventListener('click', () => {
         switchTab('nastaveni');
         elNewMemberName.focus();
       });

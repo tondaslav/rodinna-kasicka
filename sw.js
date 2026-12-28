@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rodinna-kasicka-v5';
+const CACHE_NAME = 'rodinna-kasicka-v6';
 const ASSETS = [
   './',
   './index.html',
