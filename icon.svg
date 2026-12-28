@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#18181b" />
+  <rect x="38" y="20" width="52" height="12" rx="4" fill="#e4e4e7" />
+  <rect x="52" y="24" width="24" height="4" rx="2" fill="#52525b" />
+  <path d="M42 34 L86 34 C96 38 102 47 102 58 L102 96 C102 106 94 114 84 114 L44 114 C34 114 26 106 26 96 L26 58 C26 47 32 38 42 34 Z" fill="#27272a" stroke="#f4f4f5" stroke-width="4" />
+  <circle cx="52" cy="94" r="10" fill="#f59e0b" />
+  <circle cx="76" cy="94" r="10" fill="#f59e0b" />
+  <circle cx="64" cy="78" r="11" fill="#fbbf24" stroke="#18181b" stroke-width="2" />
+  <text x="64" y="83" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="800" fill="#18181b">5</text>
+</svg>

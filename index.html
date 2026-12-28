@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rodinná kasička | 5 Kč za sprosté slovo</title>
+  <meta name="description" content="Rodinná aplikace na zapisování sprostých slov – 5 Kč za slovo. Zdarma, offline, přímo v prohlížeči." />
+  <meta name="theme-color" content="#c2410c" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --background: #f6f5f2;
+      --card: #ffffff;
+      --border: #e2dfd8;
+      --card-border: #eceae4;
+      --foreground: #1c1917;
+      --muted-foreground: #57534e;
+      --placeholder: #8c857d;
+
+      --primary: #c2410c;
+      --primary-hover: #9a3412;
+      --primary-foreground: #ffffff;
+      --secondary: #efece6;
+      --secondary-foreground: #292524;
+
+      --success: #15803d;
+      --warning: #eab308;
+      --error: #dc2626;
+
+      --chart-1: #c2410c;
+      --chart-2: #0f766e;
+      --chart-3: #2563eb;
+      --chart-4: #9333ea;
+      --chart-5: #ca8a04;
+      --chart-6: #be123c;
+
+      --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05);
+      --shadow-lg: 0 12px 32px rgba(28, 25, 23, 0.14);
+      --backdrop: rgba(28, 25, 23, 0.55);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #141312;
+        --card: #1d1b19;
+        --border: #33302c;
+        --card-border: #2a2724;
+        --foreground: #f5f4f0;
+        --muted-foreground: #a8a29e;
+        --placeholder: #78716c;
+
+        --primary: #ea580c;
+        --primary-hover: #f97316;
+        --primary-foreground: #ffffff;
+        --secondary: #292623;
+        --secondary-foreground: #e7e5e4;
+
+        --success: #22c55e;
+        --warning: #facc15;
+        --error: #ef4444;
+
+        --chart-1: #f97316;
+        --chart-2: #14b8a6;
+        --chart-3: #60a5fa;
+        --chart-4: #c084fc;
+        --chart-5: #eab308;
+        --chart-6: #fb7185;
+
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+        --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+        --backdrop: rgba(0, 0, 0, 0.7);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #141312;
+      --card: #1d1b19;
+      --border: #33302c;
+      --card-border: #2a2724;
+      --foreground: #f5f4f0;
+      --muted-foreground: #a8a29e;
+      --placeholder: #78716c;
+
+      --primary: #ea580c;
+      --primary-hover: #f97316;
+      --primary-foreground: #ffffff;
+      --secondary: #292623;
+      --secondary-foreground: #e7e5e4;
+
+      --success: #22c55e;
+      --warning: #facc15;
+      --error: #ef4444;
+
+      --chart-1: #f97316;
+      --chart-2: #14b8a6;
+      --chart-3: #60a5fa;
+      --chart-4: #c084fc;
+      --chart-5: #eab308;
+      --chart-6: #fb7185;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+      --backdrop: rgba(0, 0, 0, 0.7);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      font-family: var(--font-sans);
+      background-color: var(--background);
+      color: var(--foreground);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    h1, h2, h3, p, ul, ol, fieldset {
+      margin: 0;
+      padding: 0;
+    }
+
+    ul, ol {
+      list-style: none;
+    }
+
+    fieldset {
+      border: 0;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: 0;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    :where(button, a, input, select, textarea, summary, [tabindex="0"]):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 0.75rem;
+      left: 0.75rem;
+      z-index: 60;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* Layout container */
+    .container {
+      width: 100%;
+      max-width: 64rem;
+      margin-inline: auto;
+      padding-inline: 1rem;
+    }
+
+    @media (min-width: 640px) {
+      .container {
+        padding-inline: 1.5rem;
+      }
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: var(--background);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 2.35rem;
+      height: 2.35rem;
+      border-radius: 0.625rem;
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+      overflow-wrap: break-word;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 0.95rem;
+      border-radius: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      line-height: 1.2;
+      transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8125rem;
+      border-radius: 0.625rem;
+    }
+
+    .btn-icon {
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0.45rem;
+      border-radius: 0.625rem;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+
+    .btn-outline {
+      background-color: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--secondary);
+    }
+
+    .btn-ghost {
+      color: var(--muted-foreground);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--foreground);
+      background-color: var(--secondary);
+    }
+
+    .btn-danger-outline {
+      color: var(--error);
+      border: 1px solid var(--error);
+      background-color: transparent;
+    }
+
+    .btn-danger-outline:hover:not(:disabled) {
+      opacity: 0.85;
+    }
+
+    .btn-danger {
+      background-color: var(--error);
+      color: var(--primary-foreground);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    .hide-mobile {
+      display: none;
+    }
+
+    @media (min-width: 640px) {
+      .hide-mobile {
+        display: inline;
+      }
+      .show-mobile {
+        display: none;
+      }
+    }
+
+    /* Main content */
+    main {
+      flex: 1;
+      padding-block: 1.5rem 5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Hero Jar Section */
+    .hero-card {
+      padding: 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      .hero-card {
+        padding: 1.5rem;
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-grid {
+        grid-template-columns: 156px minmax(0, 1fr);
+        gap: 1.75rem;
+      }
+    }
+
+    .jar-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hero-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+
+    .hero-amount-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    .hero-amount {
+      font-size: clamp(2rem, 5vw, 2.65rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+    }
+
+    .hero-words {
+      font-size: 0.9375rem;
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .goal-block {
+      padding-top: 0.875rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .goal-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .goal-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    progress.goal-progress {
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 9999px;
+      overflow: hidden;
+      background-color: var(--secondary);
+      border: 1px solid var(--border);
+    }
+
+    progress.goal-progress::-webkit-progress-bar {
+      background-color: var(--secondary);
+      border-radius: 9999px;
+    }
+
+    progress.goal-progress::-webkit-progress-value {
+      background-color: var(--primary);
+      border-radius: 9999px;
+    }
+
+    progress.goal-progress::-moz-progress-bar {
+      background-color: var(--primary);
+      border-radius: 9999px;
+    }
+
+    /* Section Headers */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      font-size: 0.8125rem;
+      color: var(--muted-foreground);
+      margin-top: 0.15rem;
+    }
+
+    /* Members Grid */
+    .members-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.75rem;
+    }
+
+    @media (min-width: 540px) {
+      .members-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .members-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+    }
+
+    .member-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.875rem;
+      min-width: 0;
+    }
+
+    .member-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .member-id {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      background-color: var(--member-color, var(--primary));
+      color: var(--primary-foreground);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .avatar-sm {
+      width: 2rem;
+      height: 2rem;
+    }
+
+    .member-name {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .member-words {
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    .member-amount {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .member-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+    }
+
+    .member-actions .btn {
+      min-height: 48px;
+    }
+
+    .empty-box {
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    /* Two-column main lower layout */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .split-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      }
+    }
+
+    .panel {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    /* Segmented toggle */
+    .segmented {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 0.6rem;
+      background-color: var(--background);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.45rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+      min-height: 32px;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--card);
+      color: var(--foreground);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Leaderboard */
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .lb-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .lb-rank {
+      width: 1.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+
+    .lb-right {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      height: 10px;
+      width: 100%;
+      border-radius: 9999px;
+      background-color: var(--secondary);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 9999px;
+      background-color: var(--member-color, var(--primary));
+      transform-origin: left center;
+      transform: scaleX(var(--bar-ratio, 0));
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Settlements disclosure */
+    .disclosure {
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .disclosure summary {
+      cursor: pointer;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--muted-foreground);
+      padding-block: 0.25rem;
+      user-select: none;
+    }
+
+    .disclosure summary:hover {
+      color: var(--foreground);
+    }
+
+    .settlement-list {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .settlement-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.625rem;
+      background-color: var(--background);
+      border: 1px solid var(--card-border);
+      font-size: 0.8125rem;
+    }
+
+    .settlement-amount {
+      font-weight: 700;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+
+    /* Filter form & inputs */
+    .filter-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.625rem;
+    }
+
+    @media (min-width: 560px) {
+      .filter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .field-label-muted {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--muted-foreground);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 0.6rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      color: var(--foreground);
+      font: inherit;
+      font-size: max(1rem, 1em);
+    }
+
+    .input::placeholder,
+    .textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    .textarea {
+      min-height: 84px;
+      resize: vertical;
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+    }
+
+    .input:user-invalid,
+    .select:user-invalid,
+    .textarea:user-invalid,
+    [aria-invalid="true"] {
+      border-color: var(--error);
+    }
+
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error);
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    /* History list */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.75rem;
+      border-top: 1px solid var(--card-border);
+      min-width: 0;
+    }
+
+    .history-item:first-child {
+      border-top: 0;
+      padding-top: 0.25rem;
+    }
+
+    .history-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .history-info {
+      min-width: 0;
+    }
+
+    .history-meta-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.2rem 0.5rem;
+    }
+
+    .history-who {
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .history-words {
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    .badge-paid {
+      font-size: 0.75rem;
+      padding: 0.08rem 0.45rem;
+      border-radius: 0.375rem;
+      background-color: var(--secondary);
+      color: var(--muted-foreground);
+      font-weight: 500;
+    }
+
+    .history-note {
+      font-size: 0.8125rem;
+      margin-top: 0.15rem;
+      overflow-wrap: break-word;
+    }
+
+    .history-time {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+      margin-top: 0.15rem;
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .history-price {
+      font-size: 0.9375rem;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 1rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--muted-foreground);
+    }
+
+    /* Toast */
+    .toast-region {
+      position: fixed;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 40;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    @media (min-width: 640px) {
+      .toast-region {
+        left: auto;
+        right: 1.5rem;
+        justify-content: flex-end;
+      }
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 26rem;
+      padding: 0.75rem 1rem;
+      border-radius: 0.875rem;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      font-size: 0.875rem;
+    }
+
+    /* Native Modal Dialogs */
+    dialog {
+      width: calc(100% - 2rem);
+      max-width: 28rem;
+      margin: auto;
+      padding: 0;
+      border-radius: 1rem;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      color: var(--foreground);
+      box-shadow: var(--shadow-lg);
+    }
+
+    dialog.dialog-lg {
+      max-width: 32rem;
+    }
+
+    dialog.dialog-sm {
+      max-width: 23rem;
+    }
+
+    dialog:not([open]) {
+      display: none;
+    }
+
+    dialog:modal {
+      overscroll-behavior: contain;
+      max-height: calc(100dvh - 2rem);
+      overflow-y: auto;
+    }
+
+    dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+      background-color: var(--backdrop);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    @media (min-width: 640px) {
+      .modal-body {
+        padding: 1.5rem;
+      }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+
+    .modal-footer-split {
+      justify-content: space-between;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background-color: var(--background);
+      font-size: 0.875rem;
+      font-weight: 700;
+    }
+
+    .preset-btn.active {
+      border-color: var(--primary);
+      background-color: var(--secondary);
+    }
+
+    .count-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+
+    .count-input {
+      width: 5.5rem;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .count-preview {
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .color-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.625rem;
+      margin-top: 0.4rem;
+    }
+
+    .color-option {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .color-swatch {
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid transparent;
+    }
+
+    .summary-box {
+      padding: 1rem;
+      border-radius: 0.75rem;
+      background-color: var(--background);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .summary-breakdown {
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.8125rem;
+    }
+
+    .summary-breakdown li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .divider-block {
+      padding-top: 1rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .danger-row {
+      padding-top: 1rem;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    /* Animations */
+    @keyframes coinDrop {
+      0% {
+        transform: translateY(-28px) scale(0.85);
+        opacity: 0;
+      }
+      45% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+    }
+
+    .coin-drop {
+      animation: coinDrop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pulsePop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .amount-pop {
+      animation: pulsePop 260ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .coin-drop,
+      .amount-pop {
+        animation: none !important;
+      }
+      .bar-fill,
+      .btn {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Přeskočit na obsah</a>
+
+  <!-- Top Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3h8" />
+            <path d="M9 3v2.5c0 .4-.2.8-.5 1.1L6.5 8.5A3 3 0 0 0 5.5 10.7V18a3 3 0 0 0 3 3h7a3 3 0 0 0 3-3v-7.3a3 3 0 0 0-1-2.2l-2-1.9c-.3-.3-.5-.7-.5-1.1V3" />
+            <circle cx="12" cy="14" r="2.2" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title truncate">Rodinná kasička</h1>
+          <p class="brand-subtitle truncate" id="header-rate-label">Sazba: 5 Kč za sprosté slovo</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-toggle-theme" class="btn btn-outline btn-icon" aria-label="Přepnout světlý nebo tmavý režim">
+          <svg id="icon-theme" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+
+        <button type="button" id="btn-open-add-member" class="btn btn-outline btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <line x1="19" y1="8" x2="19" y2="14" />
+            <line x1="22" y1="11" x2="16" y2="11" />
+          </svg>
+          <span class="hide-mobile">Přidat člena</span>
+          <span class="show-mobile">Člen</span>
+        </button>
+
+        <button type="button" id="btn-open-settings" class="btn btn-outline btn-sm" aria-label="Nastavení a záloha dat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span class="hide-mobile">Nastavení</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Toast / Undo Region -->
+  <div class="toast-region">
+    <div id="toast-banner" role="status" aria-live="polite" aria-atomic="true" class="toast hidden">
+      <span id="toast-message"></span>
+      <button type="button" id="toast-undo-btn" class="btn btn-secondary btn-sm hidden">Vrátit zpět</button>
+    </div>
+  </div>
+
+  <main id="main-content" tabindex="-1" class="container">
+    <!-- Hero: Swear Jar Summary + Goal -->
+    <section aria-labelledby="jar-heading" class="card hero-card">
+      <div class="hero-grid">
+        <div class="jar-wrap">
+          <svg id="jar-svg" width="136" height="156" viewBox="0 0 136 156" role="img" aria-labelledby="jar-svg-title">
+            <title id="jar-svg-title">Vizuální stav rodinné kasičky</title>
+            <rect x="34" y="8" width="68" height="14" rx="5" fill="var(--secondary)" stroke="var(--border)" stroke-width="2" />
+            <rect x="42" y="22" width="52" height="8" fill="var(--card)" stroke="var(--border)" stroke-width="2" />
+            <rect x="54" y="13" width="28" height="4" rx="2" fill="var(--muted-foreground)" opacity="0.55" />
+            <path
+              d="M38 30 L98 30 C110 34 116 44 116 58 L116 126 C116 139 106 148 93 148 L43 148 C30 148 20 139 20 126 L20 58 C20 44 26 34 38 30 Z"
+              fill="var(--background)"
+              stroke="var(--border)"
+              stroke-width="2.5"
+            />
+            <g id="jar-coins-group"></g>
+            <path d="M32 54 L32 122" stroke="var(--foreground)" stroke-width="3" stroke-linecap="round" opacity="0.08" />
+            <rect x="34" y="72" width="68" height="28" rx="6" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" opacity="0.96" />
+            <text id="jar-svg-amount" x="68" y="91" text-anchor="middle" font-size="13" font-weight="700" fill="var(--foreground)">0 Kč</text>
+          </svg>
+        </div>
+
+        <div class="hero-body">
+          <div class="hero-top">
+            <div>
+              <h2 id="jar-heading" class="hero-label">Aktuálně v kasičce (k vybrání)</h2>
+              <div class="hero-amount-row">
+                <p id="total-unpaid-czk" class="hero-amount tabular-nums">0 Kč</p>
+                <span id="total-unpaid-words" class="hero-words tabular-nums">0 slov</span>
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <button type="button" id="btn-open-custom-entry" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Zapsat slovo
+              </button>
+
+              <button type="button" id="btn-open-settle" class="btn btn-secondary">Vyplatit kasičku</button>
+            </div>
+          </div>
+
+          <div class="goal-block">
+            <div class="goal-row">
+              <div class="truncate">
+                <span style="color: var(--muted-foreground);">Cíl:</span>
+                <strong id="goal-title-display">Společná pizza nebo zmrzlina</strong>
+              </div>
+              <span id="goal-progress-text" class="tabular-nums" style="color: var(--muted-foreground); font-weight: 600;">0 Kč / 500 Kč (0 %)</span>
+            </div>
+            <label for="goal-progress-bar" class="visually-hidden">Průběh plnění rodinného cíle</label>
+            <progress id="goal-progress-bar" class="goal-progress" value="0" max="500"></progress>
+            <div class="goal-meta">
+              <span id="lifetime-summary" class="tabular-nums">Celkem od začátku: 0 Kč (0 slov)</span>
+              <span id="settled-summary" class="tabular-nums">Vyplaceno dříve: 0 Kč</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Add: Family Members Grid -->
+    <section aria-labelledby="members-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="members-heading" class="section-title">Rychlý zápis podle člena</h2>
+          <p class="section-desc">Jedním klepnutím přičtete jedno slovo, nebo přidejte poznámku.</p>
+        </div>
+      </div>
+
+      <div id="members-grid" class="members-grid"></div>
+
+      <div id="members-empty" class="card empty-box hidden">
+        <p class="section-desc">Zatím nemáte přidané žádné členy rodiny.</p>
+        <button type="button" id="btn-empty-add-member" class="btn btn-primary">Přidat prvního člena</button>
+      </div>
+    </section>
+
+    <!-- Leaderboard + History -->
+    <div class="split-grid">
+      <section aria-labelledby="leaderboard-heading" class="card panel">
+        <div class="panel-head">
+          <h2 id="leaderboard-heading" class="section-title">Žebříček hříšníků</h2>
+          <div class="segmented" role="group" aria-label="Rozsah žebříčku">
+            <button type="button" id="lb-mode-unpaid" class="seg-btn" aria-pressed="true">V kasičce</button>
+            <button type="button" id="lb-mode-all" class="seg-btn" aria-pressed="false">Celkem</button>
+          </div>
+        </div>
+
+        <ol id="leaderboard-list" class="lb-list"></ol>
+        <p id="leaderboard-empty" class="section-desc hidden" style="text-align: center; padding-block: 1rem;">
+          Zatím všichni mluví slušně. Skvělá práce!
+        </p>
+
+        <details id="settlements-details" class="disclosure">
+          <summary>Předchozí vyplacení kasičky (<span id="settlements-count">0</span>)</summary>
+          <ul id="settlements-list" class="settlement-list"></ul>
+          <p id="settlements-empty" class="field-hint" style="margin-top: 0.5rem;">Kasička ještě nebyla vyplacena.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="history-heading" class="card panel">
+        <div class="panel-head">
+          <h2 id="history-heading" class="section-title">Historie zápisů</h2>
+          <span id="history-count-badge" class="field-hint tabular-nums">0 záznamů</span>
+        </div>
+
+        <search>
+          <form id="history-filter-form" class="filter-grid" aria-label="Filtrovat historii zápisů">
+            <div class="field">
+              <label for="filter-member" class="field-label-muted">Člen rodiny</label>
+              <select id="filter-member" name="member" class="select">
+                <option value="all">Všichni členové</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filter-search" class="field-label-muted">Hledat v poznámkách</label>
+              <input type="search" id="filter-search" name="query" placeholder="Např. vaření, auto..." class="input" />
+            </div>
+          </form>
+        </search>
+
+        <ul id="history-list" class="history-list"></ul>
+
+        <div id="history-empty" style="text-align: center; padding-block: 2rem;">
+          <p style="font-size: 0.875rem; font-weight: 600;">Žádné záznamy k zobrazení</p>
+          <p class="field-hint" style="margin-top: 0.25rem;">Jakmile někdo vypustí sprosté slovo, klepněte na jeho tlačítko +5 Kč.</p>
+        </div>
+
+        <div id="history-more-wrap" class="hidden" style="text-align: center;">
+          <button type="button" id="btn-show-more-history" class="btn btn-outline btn-sm">Zobrazit starší záznamy</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    Data se ukládají přímo ve vašem prohlížeči (zdarma a bez fakturace). Pro přenos mezi telefony použijte zálohu v Nastavení.
+  </footer>
+
+  <!-- MODAL 1: Custom Entry -->
+  <dialog id="dialog-entry" closedby="any" aria-labelledby="dialog-entry-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h1 id="dialog-entry-title" class="modal-title">Zapsat sprosté slovo</h1>
+        <button type="button" data-close-dialog="dialog-entry" aria-label="Zavřít okno" class="btn btn-ghost btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-entry" class="form-stack" novalidate>
+        <div class="field">
+          <label for="entry-member" class="field-label">Kdo to řekl? <span aria-hidden="true">*</span></label>
+          <select id="entry-member" name="memberId" required class="select"></select>
+          <p id="entry-member-error" class="field-error hidden" role="alert"></p>
+        </div>
+
+        <fieldset>
+          <legend class="field-label">Počet slov <span aria-hidden="true">*</span></legend>
+          <div class="preset-grid" id="entry-count-presets">
+            <button type="button" data-count-preset="1" class="preset-btn tabular-nums">1×</button>
+            <button type="button" data-count-preset="2" class="preset-btn tabular-nums">2×</button>
+            <button type="button" data-count-preset="3" class="preset-btn tabular-nums">3×</button>
+            <button type="button" data-count-preset="5" class="preset-btn tabular-nums">5×</button>
+          </div>
+          <div class="count-inline">
+            <label for="entry-count" class="field-label-muted">Jiný počet:</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              id="entry-count"
+              name="count"
+              value="1"
+              required
+              aria-describedby="entry-count-preview entry-count-error"
+              class="input count-input tabular-nums"
+            />
+            <span id="entry-count-preview" class="count-preview tabular-nums">= 5 Kč</span>
+          </div>
+          <p id="entry-count-error" class="field-error hidden" role="alert" style="margin-top: 0.35rem;"></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="entry-note" class="field-label">Poznámka nebo slovo (nepovinné)</label>
+          <input
+            type="text"
+            id="entry-note"
+            name="note"
+            maxlength="80"
+            placeholder="Např. zakopl o Lego, u televize..."
+            enterkeyhint="done"
+            class="input"
+          />
+          <p class="field-hint">Max. 80 znaků. Můžete použít i cenzuru typu „d***“.</p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" data-close-dialog="dialog-entry" class="btn btn-outline">Zrušit</button>
+          <button type="submit" id="entry-submit-btn" class="btn btn-primary">Připsat 5 Kč</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 2: Add / Edit Family Member -->
+  <dialog id="dialog-member" closedby="any" aria-labelledby="dialog-member-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h1 id="dialog-member-title" class="modal-title">Přidat člena rodiny</h1>
+        <button type="button" data-close-dialog="dialog-member" aria-label="Zavřít okno" class="btn btn-ghost btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-member" class="form-stack" novalidate>
+        <input type="hidden" id="member-edit-id" name="id" value="" />
+
+        <div class="field">
+          <label for="member-name" class="field-label">Jméno nebo přezdívka <span aria-hidden="true">*</span></label>
+          <input
+            type="text"
+            id="member-name"
+            name="name"
+            required
+            maxlength="24"
+            autocomplete="nickname"
+            placeholder="Např. Táta, Máma, Honzík..."
+            enterkeyhint="done"
+            aria-describedby="member-name-error"
+            class="input"
+          />
+          <p id="member-name-error" class="field-error hidden" role="alert"></p>
+        </div>
+
+        <fieldset>
+          <legend class="field-label">Barva odznaku</legend>
+          <div class="color-row" id="member-color-options"></div>
+        </fieldset>
+
+        <div class="modal-footer modal-footer-split">
+          <button type="button" id="btn-delete-member" class="btn btn-danger-outline hidden">Odebrat člena</button>
+          <div style="display: flex; gap: 0.5rem; margin-left: auto;">
+            <button type="button" data-close-dialog="dialog-member" class="btn btn-outline">Zrušit</button>
+            <button type="submit" id="member-submit-btn" class="btn btn-primary">Uložit člena</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 3: Settle / Empty Jar -->
+  <dialog id="dialog-settle" closedby="any" aria-labelledby="dialog-settle-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h1 id="dialog-settle-title" class="modal-title">Vyplatit kasičku</h1>
+        <button type="button" data-close-dialog="dialog-settle" aria-label="Zavřít okno" class="btn btn-ghost btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="summary-box">
+        <p class="field-hint">K vybrání z aktuální kasičky</p>
+        <p id="settle-total-preview" class="tabular-nums" style="font-size: 1.5rem; font-weight: 800;">0 Kč</p>
+        <ul id="settle-breakdown" class="summary-breakdown"></ul>
+      </div>
+
+      <form id="form-settle" class="form-stack">
+        <div class="field">
+          <label for="settle-note" class="field-label">Za co se peníze utratí? (nepovinné)</label>
+          <input
+            type="text"
+            id="settle-note"
+            name="note"
+            maxlength="80"
+            placeholder="Např. Rodinná pizza, výlet na zmrzlinu..."
+            class="input"
+          />
+        </div>
+
+        <p class="field-hint">
+          Všechny aktuální záznamy se označí jako vyplacené a kasička začne znovu od 0 Kč. Celková historie a žebříček zůstanou zachovány.
+        </p>
+
+        <div class="modal-footer">
+          <button type="button" data-close-dialog="dialog-settle" autofocus class="btn btn-outline">Zrušit</button>
+          <button type="submit" id="settle-confirm-btn" class="btn btn-primary">Potvrdit vyplacení</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- MODAL 4: Settings & JSON Backup/Import -->
+  <dialog id="dialog-settings" closedby="any" aria-labelledby="dialog-settings-title" class="dialog-lg">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h1 id="dialog-settings-title" class="modal-title">Nastavení a záloha</h1>
+        <button type="button" data-close-dialog="dialog-settings" aria-label="Zavřít okno" class="btn btn-ghost btn-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="form-settings" class="form-stack" novalidate>
+        <div class="filter-grid">
+          <div class="field">
+            <label for="setting-rate" class="field-label">Cena za 1 slovo (Kč) <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              id="setting-rate"
+              name="rateCzk"
+              required
+              aria-describedby="setting-rate-error"
+              class="input tabular-nums"
+            />
+            <p id="setting-rate-error" class="field-error hidden" role="alert"></p>
+          </div>
+          <div class="field">
+            <label for="setting-goal-amount" class="field-label">Cílová částka (Kč) <span aria-hidden="true">*</span></label>
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              id="setting-goal-amount"
+              name="goalAmount"
+              required
+              aria-describedby="setting-goal-amount-error"
+              class="input tabular-nums"
+            />
+            <p id="setting-goal-amount-error" class="field-error hidden" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setting-goal-title" class="field-label">Na co rodina šetří</label>
+          <input
+            type="text"
+            id="setting-goal-title"
+            name="goalTitle"
+            maxlength="60"
+            placeholder="Např. Společná pizza nebo zmrzlina"
+            class="input"
+          />
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Uložit nastavení</button>
+        </div>
+      </form>
+
+      <div class="divider-block">
+        <h2 class="section-title" style="font-size: 0.9375rem;">Záloha a přenos mezi zařízeními</h2>
+        <p class="field-hint">
+          Vše běží offline bez serveru a bez poplatků. Zálohu můžete stáhnout jako soubor nebo zkopírovat do zprávy.
+        </p>
+        <div class="backup-actions">
+          <button type="button" id="btn-export-json" class="btn btn-outline btn-sm">Stáhnout zálohu (.json)</button>
+          <button type="button" id="btn-copy-json" class="btn btn-outline btn-sm">Zkopírovat data</button>
+          <label for="input-import-file" class="btn btn-outline btn-sm">
+            Nahrát ze souboru
+            <input type="file" id="input-import-file" accept=".json,application/json" class="visually-hidden" />
+          </label>
+        </div>
+
+        <details class="disclosure" style="border-top: 0; padding-top: 0;">
+          <summary>Vložit zkopírovanou zálohu ručně</summary>
+          <div class="form-stack" style="margin-top: 0.5rem; gap: 0.5rem;">
+            <label for="import-json-text" class="visually-hidden">JSON záloha k importu</label>
+            <textarea id="import-json-text" rows="3" placeholder="Vložte text zálohy začínající znakem { ..." class="textarea"></textarea>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+              <p id="import-error" class="field-error hidden" role="alert"></p>
+              <button type="button" id="btn-import-paste" class="btn btn-secondary btn-sm" style="margin-left: auto;">Načíst vložená data</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <div class="danger-row">
+        <div>
+          <p class="field-label">Smazat všechna data</p>
+          <p class="field-hint">Obnoví výchozí prázdnou kasičku.</p>
+        </div>
+        <button type="button" id="btn-open-reset" class="btn btn-danger-outline btn-sm">Vymazat vše</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- MODAL 5: Destructive Confirm Dialog -->
+  <dialog id="dialog-confirm" closedby="closerequest" aria-labelledby="dialog-confirm-title" class="dialog-sm">
+    <div class="modal-body">
+      <h1 id="dialog-confirm-title" class="modal-title">Potvrdit akci</h1>
+      <p id="dialog-confirm-body" class="section-desc" style="font-size: 0.875rem;"></p>
+      <form method="dialog" class="modal-footer">
+        <button value="cancel" autofocus class="btn btn-outline">Zrušit</button>
+        <button value="confirm" id="dialog-confirm-ok" class="btn btn-danger">Smazat</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'rodinna_kasicka_v1';
+      const THEME_KEY = 'rodinna_kasicka_theme';
+
+      const COLOR_SLOTS = [
+        { key: 'chart-1', cssVar: 'var(--chart-1)', label: 'Oranžová' },
+        { key: 'chart-2', cssVar: 'var(--chart-2)', label: 'Tyrkysová' },
+        { key: 'chart-3', cssVar: 'var(--chart-3)', label: 'Modrá' },
+        { key: 'chart-4', cssVar: 'var(--chart-4)', label: 'Fialová' },
+        { key: 'chart-5', cssVar: 'var(--chart-5)', label: 'Zlatá' },
+        { key: 'chart-6', cssVar: 'var(--chart-6)', label: 'Malinová' },
+      ];
+
+      const czNumberFmt = new Intl.NumberFormat('cs-CZ');
+      const czDateTimeFmt = new Intl.DateTimeFormat('cs-CZ', {
+        day: 'numeric',
+        month: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      const czDateFmt = new Intl.DateTimeFormat('cs-CZ', {
+        day: 'numeric',
+        month: 'numeric',
+        year: 'numeric',
+      });
+
+      // Theme management
+      const elBtnToggleTheme = document.getElementById('btn-toggle-theme');
+      const elIconTheme = document.getElementById('icon-theme');
+
+      function getEffectiveTheme() {
+        const stored = localStorage.getItem(THEME_KEY);
+        if (stored === 'dark' || stored === 'light') return stored;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function applyTheme(theme) {
+        if (theme === 'dark' || theme === 'light') {
+          document.documentElement.setAttribute('data-theme', theme);
+        }
+        const isDark = theme === 'dark';
+        elIconTheme.innerHTML = isDark
+          ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+        elBtnToggleTheme.setAttribute('aria-label', isDark ? 'Přepnout na světlý režim' : 'Přepnout na tmavý režim');
+      }
+
+      applyTheme(getEffectiveTheme());
+      elBtnToggleTheme.addEventListener('click', () => {
+        const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch {
+          // ignore
+        }
+        applyTheme(next);
+      });
+
+      function createDefaultState() {
+        return {
+          version: 1,
+          rateCzk: 5,
+          goalTitle: 'Společná pizza nebo zmrzlina',
+          goalAmount: 500,
+          members: [
+            { id: 'm-tata', name: 'Táta', colorKey: 'chart-1' },
+            { id: 'm-mama', name: 'Máma', colorKey: 'chart-2' },
+            { id: 'm-kuba', name: 'Kuba', colorKey: 'chart-3' },
+            { id: 'm-eliska', name: 'Eliška', colorKey: 'chart-4' },
+          ],
+          entries: [],
+          settlements: [],
+        };
+      }
+
+      function makeId(prefix) {
+        if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+          return `${prefix}-${window.crypto.randomUUID().slice(0, 8)}`;
+        }
+        return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function colorVarFor(colorKey) {
+        const found = COLOR_SLOTS.find((c) => c.key === colorKey);
+        return found ? found.cssVar : 'var(--chart-1)';
+      }
+
+      function formatCzk(amount) {
+        return `${czNumberFmt.format(Math.round(amount))} Kč`;
+      }
+
+      function formatWords(count) {
+        const n = Math.abs(Math.round(count));
+        if (n === 1) return '1 slovo';
+        if (n >= 2 && n <= 4) return `${czNumberFmt.format(n)} slova`;
+        return `${czNumberFmt.format(n)} slov`;
+      }
+
+      function formatEntriesCount(count) {
+        const n = Math.abs(Math.round(count));
+        if (n === 1) return '1 záznam';
+        if (n >= 2 && n <= 4) return `${czNumberFmt.format(n)} záznamy`;
+        return `${czNumberFmt.format(n)} záznamů`;
+      }
+
+      function getInitials(name) {
+        const parts = String(name || '?').trim().split(/\s+/);
+        if (parts.length >= 2) {
+          return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+        return String(name || '?').trim().slice(0, 2).toUpperCase();
+      }
+
+      function sanitizeState(raw) {
+        const def = createDefaultState();
+        if (!raw || typeof raw !== 'object') return def;
+
+        const rateCzk = Number.isInteger(raw.rateCzk) && raw.rateCzk >= 1 && raw.rateCzk <= 10000
+          ? raw.rateCzk
+          : 5;
+        const goalAmount = Number.isInteger(raw.goalAmount) && raw.goalAmount >= 5 && raw.goalAmount <= 1000000
+          ? raw.goalAmount
+          : 500;
+        const goalTitle = typeof raw.goalTitle === 'string' && raw.goalTitle.trim()
+          ? raw.goalTitle.trim().slice(0, 60)
+          : def.goalTitle;
+
+        const members = Array.isArray(raw.members)
+          ? raw.members
+              .filter((m) => m && typeof m.id === 'string' && typeof m.name === 'string' && m.name.trim())
+              .map((m, idx) => ({
+                id: m.id.slice(0, 40),
+                name: m.name.trim().slice(0, 24),
+                colorKey: COLOR_SLOTS.some((c) => c.key === m.colorKey)
+                  ? m.colorKey
+                  : COLOR_SLOTS[idx % COLOR_SLOTS.length].key,
+              }))
+          : def.members;
+
+        const entries = Array.isArray(raw.entries)
+          ? raw.entries
+              .filter((e) => e && typeof e.id === 'string' && typeof e.memberId === 'string' && Number.isFinite(e.count) && e.count >= 1)
+              .map((e) => ({
+                id: e.id.slice(0, 48),
+                memberId: e.memberId.slice(0, 40),
+                memberNameSnapshot: typeof e.memberNameSnapshot === 'string' ? e.memberNameSnapshot.slice(0, 24) : '',
+                count: Math.min(999, Math.max(1, Math.round(e.count))),
+                amountCzk: Number.isFinite(e.amountCzk) && e.amountCzk >= 1
+                  ? Math.round(e.amountCzk)
+                  : Math.round(e.count) * rateCzk,
+                note: typeof e.note === 'string' ? e.note.trim().slice(0, 80) : '',
+                createdAt: Number.isFinite(e.createdAt) ? e.createdAt : Date.now(),
+                settledId: typeof e.settledId === 'string' && e.settledId ? e.settledId.slice(0, 48) : null,
+              }))
+          : [];
+
+        const settlements = Array.isArray(raw.settlements)
+          ? raw.settlements
+              .filter((s) => s && typeof s.id === 'string' && Number.isFinite(s.totalCzk))
+              .map((s) => ({
+                id: s.id.slice(0, 48),
+                totalCzk: Math.max(0, Math.round(s.totalCzk)),
+                totalWords: Math.max(0, Math.round(s.totalWords || 0)),
+                note: typeof s.note === 'string' ? s.note.trim().slice(0, 80) : '',
+                createdAt: Number.isFinite(s.createdAt) ? s.createdAt : Date.now(),
+              }))
+          : [];
+
+        return {
+          version: 1,
+          rateCzk,
+          goalTitle,
+          goalAmount,
+          members,
+          entries,
+          settlements,
+        };
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) return createDefaultState();
+          return sanitizeState(JSON.parse(saved));
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      let state = loadState();
+      let leaderboardMode = 'unpaid';
+      let historyLimit = 20;
+      let lastUndoAction = null;
+      let toastTimer = null;
+      let animateNextCoin = false;
+      let pendingConfirmCallback = null;
+
+      // DOM refs
+      const elHeaderRate = document.getElementById('header-rate-label');
+      const elTotalUnpaidCzk = document.getElementById('total-unpaid-czk');
+      const elTotalUnpaidWords = document.getElementById('total-unpaid-words');
+      const elJarSvgAmount = document.getElementById('jar-svg-amount');
+      const elJarCoinsGroup = document.getElementById('jar-coins-group');
+      const elGoalTitle = document.getElementById('goal-title-display');
+      const elGoalProgressText = document.getElementById('goal-progress-text');
+      const elGoalProgressBar = document.getElementById('goal-progress-bar');
+      const elLifetimeSummary = document.getElementById('lifetime-summary');
+      const elSettledSummary = document.getElementById('settled-summary');
+      const elMembersGrid = document.getElementById('members-grid');
+      const elMembersEmpty = document.getElementById('members-empty');
+      const elLeaderboardList = document.getElementById('leaderboard-list');
+      const elLeaderboardEmpty = document.getElementById('leaderboard-empty');
+      const elLbModeUnpaid = document.getElementById('lb-mode-unpaid');
+      const elLbModeAll = document.getElementById('lb-mode-all');
+      const elSettlementsCount = document.getElementById('settlements-count');
+      const elSettlementsList = document.getElementById('settlements-list');
+      const elSettlementsEmpty = document.getElementById('settlements-empty');
+      const elHistoryCount = document.getElementById('history-count-badge');
+      const elFilterMember = document.getElementById('filter-member');
+      const elFilterSearch = document.getElementById('filter-search');
+      const elHistoryList = document.getElementById('history-list');
+      const elHistoryEmpty = document.getElementById('history-empty');
+      const elHistoryMoreWrap = document.getElementById('history-more-wrap');
+      const elBtnShowMoreHistory = document.getElementById('btn-show-more-history');
+      const elBtnOpenSettle = document.getElementById('btn-open-settle');
+      const elBtnOpenCustomEntry = document.getElementById('btn-open-custom-entry');
+
+      const elToastBanner = document.getElementById('toast-banner');
+      const elToastMessage = document.getElementById('toast-message');
+      const elToastUndoBtn = document.getElementById('toast-undo-btn');
+
+      const dlgEntry = document.getElementById('dialog-entry');
+      const formEntry = document.getElementById('form-entry');
+      const elEntryMember = document.getElementById('entry-member');
+      const elEntryMemberErr = document.getElementById('entry-member-error');
+      const elEntryCount = document.getElementById('entry-count');
+      const elEntryCountPreview = document.getElementById('entry-count-preview');
+      const elEntryCountErr = document.getElementById('entry-count-error');
+      const elEntryNote = document.getElementById('entry-note');
+      const elEntrySubmitBtn = document.getElementById('entry-submit-btn');
+
+      const dlgMember = document.getElementById('dialog-member');
+      const elDlgMemberTitle = document.getElementById('dialog-member-title');
+      const formMember = document.getElementById('form-member');
+      const elMemberEditId = document.getElementById('member-edit-id');
+      const elMemberName = document.getElementById('member-name');
+      const elMemberNameErr = document.getElementById('member-name-error');
+      const elMemberColorOptions = document.getElementById('member-color-options');
+      const elBtnDeleteMember = document.getElementById('btn-delete-member');
+
+      const dlgSettle = document.getElementById('dialog-settle');
+      const elSettleTotalPreview = document.getElementById('settle-total-preview');
+      const elSettleBreakdown = document.getElementById('settle-breakdown');
+      const formSettle = document.getElementById('form-settle');
+      const elSettleNote = document.getElementById('settle-note');
+      const elSettleConfirmBtn = document.getElementById('settle-confirm-btn');
+
+      const dlgSettings = document.getElementById('dialog-settings');
+      const formSettings = document.getElementById('form-settings');
+      const elSettingRate = document.getElementById('setting-rate');
+      const elSettingRateErr = document.getElementById('setting-rate-error');
+      const elSettingGoalAmount = document.getElementById('setting-goal-amount');
+      const elSettingGoalAmountErr = document.getElementById('setting-goal-amount-error');
+      const elSettingGoalTitle = document.getElementById('setting-goal-title');
+      const elImportFile = document.getElementById('input-import-file');
+      const elImportText = document.getElementById('import-json-text');
+      const elImportError = document.getElementById('import-error');
+
+      const dlgConfirm = document.getElementById('dialog-confirm');
+      const elDlgConfirmTitle = document.getElementById('dialog-confirm-title');
+      const elDlgConfirmBody = document.getElementById('dialog-confirm-body');
+      const elDlgConfirmOk = document.getElementById('dialog-confirm-ok');
+
+      // Progressive fallback for closedby="any"
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.querySelectorAll('dialog[closedby="any"]').forEach((dialog) => {
+          let pressedOutside = false;
+          dialog.addEventListener('pointerdown', (e) => {
+            pressedOutside = isOutside(e, dialog);
+          });
+          dialog.addEventListener('pointerup', (e) => {
+            if (pressedOutside && isOutside(e, dialog)) dialog.close();
+          });
+        });
+      }
+
+      document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.closeDialog);
+          if (target && target.open) target.close();
+        });
+      });
+
+      function showToast(message, undoFn = null) {
+        if (toastTimer) clearTimeout(toastTimer);
+        lastUndoAction = undoFn;
+        elToastMessage.textContent = message;
+        elToastUndoBtn.classList.toggle('hidden', !undoFn);
+        elToastBanner.classList.remove('hidden');
+        toastTimer = setTimeout(() => {
+          hideToast();
+        }, 5500);
+      }
+
+      function hideToast() {
+        elToastBanner.classList.add('hidden');
+        lastUndoAction = null;
+      }
+
+      elToastUndoBtn.addEventListener('click', () => {
+        if (typeof lastUndoAction === 'function') {
+          const fn = lastUndoAction;
+          hideToast();
+          fn();
+        }
+      });
+
+      function openConfirm({ title, body, okLabel = 'Potvrdit', onConfirm }) {
+        elDlgConfirmTitle.textContent = title;
+        elDlgConfirmBody.textContent = body;
+        elDlgConfirmOk.textContent = okLabel;
+        pendingConfirmCallback = onConfirm;
+        dlgConfirm.returnValue = '';
+        dlgConfirm.showModal();
+      }
+
+      dlgConfirm.addEventListener('close', () => {
+        const choice = dlgConfirm.returnValue;
+        dlgConfirm.returnValue = '';
+        const cb = pendingConfirmCallback;
+        pendingConfirmCallback = null;
+        if (choice === 'confirm' && typeof cb === 'function') {
+          cb();
+        }
+      });
+
+      function computeStats() {
+        let unpaidCzk = 0;
+        let unpaidWords = 0;
+        let allCzk = 0;
+        let allWords = 0;
+
+        const byMember = new Map();
+        state.members.forEach((m) => {
+          byMember.set(m.id, {
+            member: m,
+            unpaidCzk: 0,
+            unpaidWords: 0,
+            allCzk: 0,
+            allWords: 0,
+          });
+        });
+
+        state.entries.forEach((entry) => {
+          allCzk += entry.amountCzk;
+          allWords += entry.count;
+          if (!entry.settledId) {
+            unpaidCzk += entry.amountCzk;
+            unpaidWords += entry.count;
+          }
+          const rec = byMember.get(entry.memberId);
+          if (rec) {
+            rec.allCzk += entry.amountCzk;
+            rec.allWords += entry.count;
+            if (!entry.settledId) {
+              rec.unpaidCzk += entry.amountCzk;
+              rec.unpaidWords += entry.count;
+            }
+          }
+        });
+
+        const settledTotalCzk = state.settlements.reduce((sum, s) => sum + s.totalCzk, 0);
+
+        return { unpaidCzk, unpaidWords, allCzk, allWords, settledTotalCzk, byMember };
+      }
+
+      function renderJarCoins(unpaidWords) {
+        const svgNS = 'http://www.w3.org/2000/svg';
+        elJarCoinsGroup.textContent = '';
+
+        const count = Math.min(28, unpaidWords);
+        const cols = 4;
+        const baseX = 36;
+        const baseY = 136;
+        const colStep = 21;
+        const rowStep = 13;
+
+        for (let i = 0; i < count; i++) {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const offsetX = (row % 2 === 1 ? 4 : -2) + ((i * 7) % 5) - 2;
+          const cx = baseX + col * colStep + offsetX;
+          const cy = baseY - row * rowStep;
+
+          const g = document.createElementNS(svgNS, 'g');
+          if (animateNextCoin && i === count - 1) {
+            g.setAttribute('class', 'coin-drop');
+          }
+
+          const circle = document.createElementNS(svgNS, 'circle');
+          circle.setAttribute('cx', String(cx));
+          circle.setAttribute('cy', String(cy));
+          circle.setAttribute('r', '8.5');
+          circle.setAttribute('fill', 'var(--warning)');
+          circle.setAttribute('stroke', 'var(--card)');
+          circle.setAttribute('stroke-width', '1.5');
+          g.appendChild(circle);
+
+          const inner = document.createElementNS(svgNS, 'circle');
+          inner.setAttribute('cx', String(cx));
+          inner.setAttribute('cy', String(cy));
+          inner.setAttribute('r', '5.5');
+          inner.setAttribute('fill', 'none');
+          inner.setAttribute('stroke', 'var(--card)');
+          inner.setAttribute('stroke-width', '0.9');
+          inner.setAttribute('opacity', '0.65');
+          g.appendChild(inner);
+
+          elJarCoinsGroup.appendChild(g);
+        }
+        animateNextCoin = false;
+      }
+
+      function addSwearEntry(memberId, count, note = '') {
+        const member = state.members.find((m) => m.id === memberId);
+        if (!member) return;
+        const amountCzk = count * state.rateCzk;
+        const entry = {
+          id: makeId('e'),
+          memberId: member.id,
+          memberNameSnapshot: member.name,
+          count,
+          amountCzk,
+          note: note.trim().slice(0, 80),
+          createdAt: Date.now(),
+          settledId: null,
+        };
+        state.entries.unshift(entry);
+        animateNextCoin = true;
+        saveState();
+        render();
+
+        elTotalUnpaidCzk.classList.remove('amount-pop');
+        void elTotalUnpaidCzk.offsetWidth;
+        elTotalUnpaidCzk.classList.add('amount-pop');
+
+        const noteSuffix = entry.note ? ` (${entry.note})` : '';
+        showToast(
+          `Připsáno +${formatCzk(amountCzk)} pro ${member.name}${noteSuffix}.`,
+          () => {
+            state.entries = state.entries.filter((item) => item.id !== entry.id);
+            saveState();
+            render();
+            showToast(`Zápis pro ${member.name} byl vrácen zpět.`);
+          }
+        );
+      }
+
+      function deleteEntry(entryId) {
+        const idx = state.entries.findIndex((e) => e.id === entryId);
+        if (idx === -1) return;
+        const [removed] = state.entries.splice(idx, 1);
+        saveState();
+        render();
+
+        const who = getMemberDisplayName(removed);
+        showToast(
+          `Záznam (${who}, ${formatCzk(removed.amountCzk)}) smazán.`,
+          () => {
+            state.entries.splice(Math.min(idx, state.entries.length), 0, removed);
+            saveState();
+            render();
+            showToast('Záznam byl obnoven.');
+          }
+        );
+      }
+
+      function getMemberDisplayName(entry) {
+        const m = state.members.find((x) => x.id === entry.memberId);
+        return m ? m.name : (entry.memberNameSnapshot || 'Bývalý člen');
+      }
+
+      function getMemberColorVar(entry) {
+        const m = state.members.find((x) => x.id === entry.memberId);
+        return m ? colorVarFor(m.colorKey) : 'var(--muted-foreground)';
+      }
+
+      function render() {
+        const stats = computeStats();
+
+        elHeaderRate.textContent = `Sazba: ${formatCzk(state.rateCzk)} za sprosté slovo`;
+        elTotalUnpaidCzk.textContent = formatCzk(stats.unpaidCzk);
+        elTotalUnpaidWords.textContent = formatWords(stats.unpaidWords);
+        elJarSvgAmount.textContent = formatCzk(stats.unpaidCzk);
+        renderJarCoins(stats.unpaidWords);
+
+        elGoalTitle.textContent = state.goalTitle;
+        const pct = state.goalAmount > 0 ? Math.min(100, Math.round((stats.unpaidCzk / state.goalAmount) * 100)) : 0;
+        elGoalProgressBar.max = state.goalAmount;
+        elGoalProgressBar.value = Math.min(state.goalAmount, stats.unpaidCzk);
+        elGoalProgressText.textContent = `${formatCzk(stats.unpaidCzk)} / ${formatCzk(state.goalAmount)} (${pct} %)`;
+
+        elLifetimeSummary.textContent = `Celkem od začátku: ${formatCzk(stats.allCzk)} (${formatWords(stats.allWords)})`;
+        elSettledSummary.textContent = `Vyplaceno dříve: ${formatCzk(stats.settledTotalCzk)}`;
+
+        elBtnOpenSettle.disabled = stats.unpaidCzk <= 0;
+        elBtnOpenCustomEntry.disabled = state.members.length === 0;
+
+        renderMembersGrid(stats);
+        renderLeaderboard(stats);
+        renderSettlements();
+        syncFilterMemberOptions();
+        renderHistory();
+      }
+
+      function renderMembersGrid(stats) {
+        elMembersGrid.textContent = '';
+        if (state.members.length === 0) {
+          elMembersGrid.classList.add('hidden');
+          elMembersEmpty.classList.remove('hidden');
+          return;
+        }
+        elMembersGrid.classList.remove('hidden');
+        elMembersEmpty.classList.add('hidden');
+
+        state.members.forEach((member) => {
+          const rec = stats.byMember.get(member.id) || { unpaidCzk: 0, unpaidWords: 0 };
+          const card = document.createElement('article');
+          card.className = 'card member-card';
+          card.style.setProperty('--member-color', colorVarFor(member.colorKey));
+
+          const top = document.createElement('div');
+          top.className = 'member-top';
+
+          const identity = document.createElement('div');
+          identity.className = 'member-id';
+
+          const avatar = document.createElement('span');
+          avatar.className = 'avatar';
+          avatar.setAttribute('aria-hidden', 'true');
+          avatar.textContent = getInitials(member.name);
+
+          const nameWrap = document.createElement('div');
+          nameWrap.style.minWidth = '0';
+
+          const title = document.createElement('h3');
+          title.className = 'member-name truncate';
+          title.textContent = member.name;
+
+          const sub = document.createElement('p');
+          sub.className = 'member-words tabular-nums';
+          sub.textContent = formatWords(rec.unpaidWords);
+
+          nameWrap.append(title, sub);
+          identity.append(avatar, nameWrap);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-ghost btn-icon';
+          editBtn.setAttribute('aria-label', `Upravit člena ${member.name}`);
+          editBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+          editBtn.addEventListener('click', () => openMemberDialog(member));
+
+          top.append(identity, editBtn);
+
+          const amountEl = document.createElement('p');
+          amountEl.className = 'member-amount tabular-nums';
+          amountEl.textContent = formatCzk(rec.unpaidCzk);
+
+          const actions = document.createElement('div');
+          actions.className = 'member-actions';
+
+          const quickBtn = document.createElement('button');
+          quickBtn.type = 'button';
+          quickBtn.className = 'btn btn-primary tabular-nums';
+          quickBtn.setAttribute('aria-label', `Připsat ${formatCzk(state.rateCzk)} pro ${member.name}`);
+          quickBtn.textContent = `+${formatCzk(state.rateCzk)}`;
+          quickBtn.addEventListener('click', () => addSwearEntry(member.id, 1));
+
+          const detailBtn = document.createElement('button');
+          detailBtn.type = 'button';
+          detailBtn.className = 'btn btn-outline';
+          detailBtn.setAttribute('aria-label', `Zapsat více slov nebo poznámku pro ${member.name}`);
+          detailBtn.textContent = 'Více';
+          detailBtn.addEventListener('click', () => openEntryDialog(member.id));
+
+          actions.append(quickBtn, detailBtn);
+          card.append(top, amountEl, actions);
+          elMembersGrid.appendChild(card);
+        });
+      }
+
+      function renderLeaderboard(stats) {
+        const isUnpaid = leaderboardMode === 'unpaid';
+        elLbModeUnpaid.setAttribute('aria-pressed', String(isUnpaid));
+        elLbModeAll.setAttribute('aria-pressed', String(!isUnpaid));
+
+        const rows = Array.from(stats.byMember.values())
+          .map((r) => ({
+            member: r.member,
+            czk: isUnpaid ? r.unpaidCzk : r.allCzk,
+            words: isUnpaid ? r.unpaidWords : r.allWords,
+          }))
+          .sort((a, b) => b.czk - a.czk || b.words - a.words || a.member.name.localeCompare(b.member.name, 'cs'));
+
+        const maxCzk = rows.reduce((m, r) => Math.max(m, r.czk), 0);
+
+        elLeaderboardList.textContent = '';
+        if (rows.length === 0 || maxCzk === 0) {
+          elLeaderboardList.classList.add('hidden');
+          elLeaderboardEmpty.classList.remove('hidden');
+          return;
+        }
+
+        elLeaderboardList.classList.remove('hidden');
+        elLeaderboardEmpty.classList.add('hidden');
+
+        rows.forEach((row, index) => {
+          const li = document.createElement('li');
+          li.className = 'lb-item';
+          li.style.setProperty('--member-color', colorVarFor(row.member.colorKey));
+          li.style.setProperty('--bar-ratio', String(maxCzk > 0 ? row.czk / maxCzk : 0));
+
+          const head = document.createElement('div');
+          head.className = 'lb-row';
+
+          const left = document.createElement('div');
+          left.className = 'lb-left';
+
+          const rank = document.createElement('span');
+          rank.className = 'lb-rank tabular-nums';
+          rank.textContent = `${index + 1}.`;
+
+          const name = document.createElement('span');
+          name.className = 'truncate';
+          name.style.fontWeight = '600';
+          name.textContent = row.member.name;
+
+          left.append(rank, name);
+
+          const right = document.createElement('div');
+          right.className = 'lb-right tabular-nums';
+
+          const wordsSpan = document.createElement('span');
+          wordsSpan.className = 'field-hint';
+          wordsSpan.textContent = formatWords(row.words);
+
+          const czkSpan = document.createElement('strong');
+          czkSpan.textContent = formatCzk(row.czk);
+
+          right.append(wordsSpan, czkSpan);
+          head.append(left, right);
+
+          const track = document.createElement('div');
+          track.className = 'bar-track';
+          track.setAttribute('aria-hidden', 'true');
+
+          const fill = document.createElement('div');
+          fill.className = 'bar-fill';
+          track.appendChild(fill);
+
+          li.append(head, track);
+          elLeaderboardList.appendChild(li);
+        });
+      }
+
+      function renderSettlements() {
+        elSettlementsCount.textContent = String(state.settlements.length);
+        elSettlementsList.textContent = '';
+
+        if (state.settlements.length === 0) {
+          elSettlementsList.classList.add('hidden');
+          elSettlementsEmpty.classList.remove('hidden');
+          return;
+        }
+
+        elSettlementsList.classList.remove('hidden');
+        elSettlementsEmpty.classList.add('hidden');
+
+        state.settlements.forEach((s) => {
+          const li = document.createElement('li');
+          li.className = 'settlement-item';
+
+          const left = document.createElement('div');
+          left.style.minWidth = '0';
+
+          const note = document.createElement('p');
+          note.className = 'truncate';
+          note.style.fontWeight = '600';
+          note.textContent = s.note || 'Vyplacení kasičky';
+
+          const date = document.createElement('p');
+          date.className = 'field-hint';
+          date.textContent = `${czDateFmt.format(new Date(s.createdAt))}, ${formatWords(s.totalWords)}`;
+
+          left.append(note, date);
+
+          const amt = document.createElement('span');
+          amt.className = 'settlement-amount tabular-nums';
+          amt.textContent = formatCzk(s.totalCzk);
+
+          li.append(left, amt);
+          elSettlementsList.appendChild(li);
+        });
+      }
+
+      function syncFilterMemberOptions() {
+        const current = elFilterMember.value;
+        elFilterMember.textContent = '';
+
+        const optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = 'Všichni členové';
+        elFilterMember.appendChild(optAll);
+
+        state.members.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.name;
+          elFilterMember.appendChild(opt);
+        });
+
+        if (current === 'all' || state.members.some((m) => m.id === current)) {
+          elFilterMember.value = current;
+        } else {
+          elFilterMember.value = 'all';
+        }
+      }
+
+      function renderHistory() {
+        const memberFilter = elFilterMember.value;
+        const query = elFilterSearch.value.trim().toLowerCase();
+
+        const filtered = state.entries.filter((entry) => {
+          if (memberFilter !== 'all' && entry.memberId !== memberFilter) return false;
+          if (query) {
+            const hay = `${getMemberDisplayName(entry)} ${entry.note}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        elHistoryCount.textContent = formatEntriesCount(filtered.length);
+        elHistoryList.textContent = '';
+
+        if (filtered.length === 0) {
+          elHistoryList.classList.add('hidden');
+          elHistoryEmpty.classList.remove('hidden');
+          elHistoryMoreWrap.classList.add('hidden');
+          return;
+        }
+
+        elHistoryList.classList.remove('hidden');
+        elHistoryEmpty.classList.add('hidden');
+
+        const visible = filtered.slice(0, historyLimit);
+        visible.forEach((entry) => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+          li.style.setProperty('--member-color', getMemberColorVar(entry));
+
+          const left = document.createElement('div');
+          left.className = 'history-left';
+
+          const badge = document.createElement('span');
+          badge.className = 'avatar avatar-sm';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.textContent = getInitials(getMemberDisplayName(entry));
+
+          const info = document.createElement('div');
+          info.className = 'history-info';
+
+          const rowTop = document.createElement('div');
+          rowTop.className = 'history-meta-top';
+
+          const who = document.createElement('span');
+          who.className = 'history-who';
+          who.textContent = getMemberDisplayName(entry);
+
+          const words = document.createElement('span');
+          words.className = 'history-words';
+          words.textContent = formatWords(entry.count);
+
+          rowTop.append(who, words);
+
+          if (entry.settledId) {
+            const paidTag = document.createElement('span');
+            paidTag.className = 'badge-paid';
+            paidTag.textContent = 'Vyplaceno';
+            rowTop.appendChild(paidTag);
+          }
+
+          info.appendChild(rowTop);
+
+          if (entry.note) {
+            const noteP = document.createElement('p');
+            noteP.className = 'history-note';
+            noteP.textContent = entry.note;
+            info.appendChild(noteP);
+          }
+
+          const timeEl = document.createElement('time');
+          timeEl.className = 'history-time';
+          timeEl.dateTime = new Date(entry.createdAt).toISOString();
+          timeEl.textContent = czDateTimeFmt.format(new Date(entry.createdAt));
+          info.appendChild(timeEl);
+
+          left.append(badge, info);
+
+          const right = document.createElement('div');
+          right.className = 'history-right';
+
+          const price = document.createElement('span');
+          price.className = 'history-price tabular-nums';
+          price.textContent = `+${formatCzk(entry.amountCzk)}`;
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-ghost btn-icon';
+          delBtn.setAttribute('aria-label', `Smazat záznam: ${getMemberDisplayName(entry)}, ${formatCzk(entry.amountCzk)}`);
+          delBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+          delBtn.addEventListener('click', () => deleteEntry(entry.id));
+
+          right.append(price, delBtn);
+          li.append(left, right);
+          elHistoryList.appendChild(li);
+        });
+
+        if (filtered.length > historyLimit) {
+          elHistoryMoreWrap.classList.remove('hidden');
+          elBtnShowMoreHistory.textContent = `Zobrazit další (${filtered.length - historyLimit} zbývá)`;
+        } else {
+          elHistoryMoreWrap.classList.add('hidden');
+        }
+      }
+
+      // Entry Modal
+      function updateEntryPreview() {
+        const raw = elEntryCount.value.trim();
+        const num = parseInt(raw, 10);
+        const valid = /^\d+$/.test(raw) && num >= 1 && num <= 999;
+        const czk = valid ? num * state.rateCzk : 0;
+        elEntryCountPreview.textContent = valid ? `= ${formatCzk(czk)}` : '—';
+        elEntrySubmitBtn.textContent = valid ? `Připsat ${formatCzk(czk)}` : 'Připsat';
+
+        document.querySelectorAll('[data-count-preset]').forEach((btn) => {
+          btn.classList.toggle('active', valid && Number(btn.dataset.countPreset) === num);
+        });
+      }
+
+      function setFieldError(input, errEl, message) {
+        if (message) {
+          input.setAttribute('aria-invalid', 'true');
+          errEl.textContent = message;
+          errEl.classList.remove('hidden');
+        } else {
+          input.removeAttribute('aria-invalid');
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+
+      function validateEntryCount() {
+        const raw = elEntryCount.value.trim();
+        const num = parseInt(raw, 10);
+        if (!/^\d+$/.test(raw) || num < 1 || num > 999) {
+          setFieldError(elEntryCount, elEntryCountErr, 'Zadejte celé číslo od 1 do 999.');
+          return false;
+        }
+        setFieldError(elEntryCount, elEntryCountErr, '');
+        return true;
+      }
+
+      function openEntryDialog(preselectedMemberId = null) {
+        if (state.members.length === 0) {
+          openMemberDialog(null);
+          return;
+        }
+        elEntryMember.textContent = '';
+        state.members.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.name;
+          elEntryMember.appendChild(opt);
+        });
+        if (preselectedMemberId && state.members.some((m) => m.id === preselectedMemberId)) {
+          elEntryMember.value = preselectedMemberId;
+        }
+        elEntryCount.value = '1';
+        elEntryNote.value = '';
+        setFieldError(elEntryMember, elEntryMemberErr, '');
+        setFieldError(elEntryCount, elEntryCountErr, '');
+        updateEntryPreview();
+        dlgEntry.showModal();
+        elEntryNote.focus();
+      }
+
+      document.querySelectorAll('[data-count-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          elEntryCount.value = btn.dataset.countPreset;
+          setFieldError(elEntryCount, elEntryCountErr, '');
+          updateEntryPreview();
+        });
+      });
+
+      elEntryCount.addEventListener('input', () => {
+        if (elEntryCount.getAttribute('aria-invalid') === 'true') {
+          validateEntryCount();
+        }
+        updateEntryPreview();
+      });
+
+      elEntryCount.addEventListener('blur', validateEntryCount);
+
+      formEntry.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const memberId = elEntryMember.value;
+        if (!memberId) {
+          setFieldError(elEntryMember, elEntryMemberErr, 'Vyberte člena rodiny.');
+          elEntryMember.focus();
+          return;
+        }
+        if (!validateEntryCount()) {
+          elEntryCount.focus();
+          return;
+        }
+        const count = parseInt(elEntryCount.value.trim(), 10);
+        const note = elEntryNote.value;
+        dlgEntry.close();
+        addSwearEntry(memberId, count, note);
+      });
+
+      // Member Modal
+      let selectedColorKey = COLOR_SLOTS[0].key;
+
+      function renderColorChoices() {
+        elMemberColorOptions.textContent = '';
+        COLOR_SLOTS.forEach((slot) => {
+          const wrap = document.createElement('label');
+          wrap.className = 'color-option';
+
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'colorKey';
+          radio.value = slot.key;
+          radio.checked = slot.key === selectedColorKey;
+          radio.className = 'visually-hidden';
+          radio.addEventListener('change', () => {
+            selectedColorKey = slot.key;
+            renderColorChoices();
+          });
+
+          const swatch = document.createElement('span');
+          swatch.className = 'color-swatch';
+          swatch.style.backgroundColor = slot.cssVar;
+          swatch.style.borderColor = slot.key === selectedColorKey ? 'var(--foreground)' : 'transparent';
+          swatch.setAttribute('aria-hidden', 'true');
+
+          if (slot.key === selectedColorKey) {
+            swatch.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--primary-foreground)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+          }
+
+          const srText = document.createElement('span');
+          srText.className = 'visually-hidden';
+          srText.textContent = slot.label;
+
+          wrap.append(radio, swatch, srText);
+          elMemberColorOptions.appendChild(wrap);
+        });
+      }
+
+      function validateMemberName() {
+        const val = elMemberName.value.trim();
+        if (!val) {
+          setFieldError(elMemberName, elMemberNameErr, 'Zadejte jméno nebo přezdívku.');
+          return false;
+        }
+        const editId = elMemberEditId.value;
+        const dup = state.members.some((m) => m.id !== editId && m.name.toLowerCase() === val.toLowerCase());
+        if (dup) {
+          setFieldError(elMemberName, elMemberNameErr, 'Člen s tímto jménem už existuje.');
+          return false;
+        }
+        setFieldError(elMemberName, elMemberNameErr, '');
+        return true;
+      }
+
+      function openMemberDialog(member = null) {
+        setFieldError(elMemberName, elMemberNameErr, '');
+        if (member) {
+          elDlgMemberTitle.textContent = `Upravit člena: ${member.name}`;
+          elMemberEditId.value = member.id;
+          elMemberName.value = member.name;
+          selectedColorKey = member.colorKey;
+          elBtnDeleteMember.classList.remove('hidden');
+        } else {
+          elDlgMemberTitle.textContent = 'Přidat člena rodiny';
+          elMemberEditId.value = '';
+          elMemberName.value = '';
+          selectedColorKey = COLOR_SLOTS[state.members.length % COLOR_SLOTS.length].key;
+          elBtnDeleteMember.classList.add('hidden');
+        }
+        renderColorChoices();
+        dlgMember.showModal();
+        elMemberName.focus();
+      }
+
+      elMemberName.addEventListener('input', () => {
+        if (elMemberName.getAttribute('aria-invalid') === 'true') {
+          validateMemberName();
+        }
+      });
+
+      elMemberName.addEventListener('blur', () => {
+        if (elMemberName.value.trim() !== '') {
+          validateMemberName();
+        }
+      });
+
+      formMember.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!validateMemberName()) {
+          elMemberName.focus();
+          return;
+        }
+        const name = elMemberName.value.trim();
+        const editId = elMemberEditId.value;
+        if (editId) {
+          const target = state.members.find((m) => m.id === editId);
+          if (target) {
+            target.name = name;
+            target.colorKey = selectedColorKey;
+          }
+          showToast(`Člen „${name}“ byl upraven.`);
+        } else {
+          state.members.push({
+            id: makeId('m'),
+            name,
+            colorKey: selectedColorKey,
+          });
+          showToast(`Člen „${name}“ byl přidán do rodiny.`);
+        }
+        saveState();
+        dlgMember.close();
+        render();
+      });
+
+      elBtnDeleteMember.addEventListener('click', () => {
+        const editId = elMemberEditId.value;
+        const member = state.members.find((m) => m.id === editId);
+        if (!member) return;
+        dlgMember.close();
+        openConfirm({
+          title: `Odebrat člena ${member.name}?`,
+          body: 'Člen zmizí ze seznamu pro rychlý zápis. Jeho předchozí záznamy v historii zůstanou uložené.',
+          okLabel: 'Odebrat',
+          onConfirm: () => {
+            state.members = state.members.filter((m) => m.id !== editId);
+            saveState();
+            render();
+            showToast(`Člen „${member.name}“ byl odebrán.`);
+          },
+        });
+      });
+
+      // Settle Modal
+      function openSettleDialog() {
+        const stats = computeStats();
+        if (stats.unpaidCzk <= 0) return;
+
+        elSettleTotalPreview.textContent = `${formatCzk(stats.unpaidCzk)} (${formatWords(stats.unpaidWords)})`;
+        elSettleBreakdown.textContent = '';
+
+        const unpaidMembers = Array.from(stats.byMember.values())
+          .filter((r) => r.unpaidCzk > 0)
+          .sort((a, b) => b.unpaidCzk - a.unpaidCzk);
+
+        unpaidMembers.forEach((r) => {
+          const li = document.createElement('li');
+          const left = document.createElement('span');
+          left.textContent = `${r.member.name} (${formatWords(r.unpaidWords)})`;
+          const right = document.createElement('strong');
+          right.className = 'tabular-nums';
+          right.textContent = formatCzk(r.unpaidCzk);
+          li.append(left, right);
+          elSettleBreakdown.appendChild(li);
+        });
+
+        elSettleNote.value = state.goalTitle || '';
+        elSettleConfirmBtn.textContent = `Vyplatit ${formatCzk(stats.unpaidCzk)}`;
+        dlgSettle.showModal();
+      }
+
+      formSettle.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const stats = computeStats();
+        if (stats.unpaidCzk <= 0) {
+          dlgSettle.close();
+          return;
+        }
+        const settlementId = makeId('s');
+        const note = elSettleNote.value.trim().slice(0, 80);
+        const settlement = {
+          id: settlementId,
+          totalCzk: stats.unpaidCzk,
+          totalWords: stats.unpaidWords,
+          note: note || 'Vyplacení kasičky',
+          createdAt: Date.now(),
+        };
+
+        const affectedEntryIds = [];
+        state.entries.forEach((entry) => {
+          if (!entry.settledId) {
+            entry.settledId = settlementId;
+            affectedEntryIds.push(entry.id);
+          }
+        });
+        state.settlements.unshift(settlement);
+        saveState();
+        dlgSettle.close();
+        render();
+
+        showToast(
+          `Kasička vyplacena (${formatCzk(settlement.totalCzk)}). Začínáme od nuly!`,
+          () => {
+            state.settlements = state.settlements.filter((s) => s.id !== settlementId);
+            const idSet = new Set(affectedEntryIds);
+            state.entries.forEach((entry) => {
+              if (idSet.has(entry.id)) entry.settledId = null;
+            });
+            saveState();
+            render();
+            showToast('Vyplacení kasičky bylo vráceno zpět.');
+          }
+        );
+      });
+
+      // Settings Modal
+      function openSettingsDialog() {
+        elSettingRate.value = String(state.rateCzk);
+        elSettingGoalAmount.value = String(state.goalAmount);
+        elSettingGoalTitle.value = state.goalTitle;
+        setFieldError(elSettingRate, elSettingRateErr, '');
+        setFieldError(elSettingGoalAmount, elSettingGoalAmountErr, '');
+        elImportText.value = '';
+        elImportError.classList.add('hidden');
+        dlgSettings.showModal();
+      }
+
+      function validatePositiveInt(input, errEl, min, max, label) {
+        const raw = input.value.trim();
+        const num = parseInt(raw, 10);
+        if (!/^\d+$/.test(raw) || num < min || num > max) {
+          setFieldError(input, errEl, `${label} musí být celé číslo (${min}–${max}).`);
+          return null;
+        }
+        setFieldError(input, errEl, '');
+        return num;
+      }
+
+      elSettingRate.addEventListener('input', () => {
+        if (elSettingRate.getAttribute('aria-invalid') === 'true') {
+          validatePositiveInt(elSettingRate, elSettingRateErr, 1, 10000, 'Cena za slovo');
+        }
+      });
+
+      elSettingRate.addEventListener('blur', () => {
+        validatePositiveInt(elSettingRate, elSettingRateErr, 1, 10000, 'Cena za slovo');
+      });
+
+      elSettingGoalAmount.addEventListener('input', () => {
+        if (elSettingGoalAmount.getAttribute('aria-invalid') === 'true') {
+          validatePositiveInt(elSettingGoalAmount, elSettingGoalAmountErr, 5, 1000000, 'Cílová částka');
+        }
+      });
+
+      elSettingGoalAmount.addEventListener('blur', () => {
+        validatePositiveInt(elSettingGoalAmount, elSettingGoalAmountErr, 5, 1000000, 'Cílová částka');
+      });
+
+      formSettings.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rate = validatePositiveInt(elSettingRate, elSettingRateErr, 1, 10000, 'Cena za slovo');
+        if (rate === null) {
+          elSettingRate.focus();
+          return;
+        }
+        const goalAmt = validatePositiveInt(elSettingGoalAmount, elSettingGoalAmountErr, 5, 1000000, 'Cílová částka');
+        if (goalAmt === null) {
+          elSettingGoalAmount.focus();
+          return;
+        }
+        state.rateCzk = rate;
+        state.goalAmount = goalAmt;
+        state.goalTitle = elSettingGoalTitle.value.trim().slice(0, 60) || 'Rodinný cíl';
+        saveState();
+        dlgSettings.close();
+        render();
+        showToast(`Nastavení uloženo (${formatCzk(state.rateCzk)} za slovo).`);
+      });
+
+      // Export & Import
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `rodinna-kasicka-${dateStamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Záloha byla stažena jako soubor JSON.');
+      });
+
+      document.getElementById('btn-copy-json').addEventListener('click', async () => {
+        const payload = JSON.stringify(state);
+        try {
+          await navigator.clipboard.writeText(payload);
+          showToast('Data kasičky zkopírována do schránky.');
+        } catch {
+          elImportText.value = payload;
+          elImportText.closest('details').open = true;
+          elImportText.select();
+          showToast('Záloha je připravena v textovém poli ke zkopírování.');
+        }
+      });
+
+      function applyImportedJson(text) {
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.members)) {
+            throw new Error('Neplatný formát zálohy.');
+          }
+          state = sanitizeState(parsed);
+          saveState();
+          dlgSettings.close();
+          render();
+          showToast('Data ze zálohy byla úspěšně načtena.');
+        } catch {
+          elImportError.textContent = 'Soubor nebo text neobsahuje platnou zálohu Rodinné kasičky.';
+          elImportError.classList.remove('hidden');
+        }
+      }
+
+      elImportFile.addEventListener('change', () => {
+        const file = elImportFile.files && elImportFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => applyImportedJson(String(reader.result || ''));
+        reader.readAsText(file);
+        elImportFile.value = '';
+      });
+
+      document.getElementById('btn-import-paste').addEventListener('click', () => {
+        elImportError.classList.add('hidden');
+        const text = elImportText.value.trim();
+        if (!text) {
+          elImportError.textContent = 'Vložte nejprve text zálohy.';
+          elImportError.classList.remove('hidden');
+          return;
+        }
+        applyImportedJson(text);
+      });
+
+      document.getElementById('btn-open-reset').addEventListener('click', () => {
+        dlgSettings.close();
+        openConfirm({
+          title: 'Vymazat všechna data?',
+          body: 'Tato akce nenávratně smaže celou historii zápisů, žebříček i vyplacení a obnoví výchozí prázdnou kasičku.',
+          okLabel: 'Vymazat vše',
+          onConfirm: () => {
+            state = createDefaultState();
+            saveState();
+            render();
+            showToast('Kasička byla vymazána a obnovena od nuly.');
+          },
+        });
+      });
+
+      // Top-level listeners
+      document.getElementById('btn-open-add-member').addEventListener('click', () => openMemberDialog(null));
+      document.getElementById('btn-empty-add-member').addEventListener('click', () => openMemberDialog(null));
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsDialog);
+      elBtnOpenCustomEntry.addEventListener('click', () => openEntryDialog(null));
+      elBtnOpenSettle.addEventListener('click', openSettleDialog);
+
+      elLbModeUnpaid.addEventListener('click', () => {
+        leaderboardMode = 'unpaid';
+        render();
+      });
+
+      elLbModeAll.addEventListener('click', () => {
+        leaderboardMode = 'all';
+        render();
+      });
+
+      elFilterMember.addEventListener('change', () => {
+        historyLimit = 20;
+        renderHistory();
+      });
+
+      elFilterSearch.addEventListener('input', () => {
+        historyLimit = 20;
+        renderHistory();
+      });
+
+      document.getElementById('history-filter-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        renderHistory();
+      });
+
+      elBtnShowMoreHistory.addEventListener('click', () => {
+        historyLimit += 25;
+        renderHistory();
+      });
+
+      // Register offline Service Worker on HTTPS/localhost
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {
+            // Ignore SW registration failure
+          });
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
