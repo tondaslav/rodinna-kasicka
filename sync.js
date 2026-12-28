@@ -3,8 +3,9 @@
 const SYNC_CONFIG_KEY = 'rodinna_kasicka_sync_v1';
 const FIREBASE_VERSION = '11.6.0';
 
-// Optional default Firebase Realtime Database URL baked in for the family (empty until configured)
-export const DEFAULT_FIREBASE_DB_URL = '';
+// Default Firebase Realtime Database URL & shared family room code for instant multi-device sync
+export const DEFAULT_FIREBASE_DB_URL = 'https://kasicka-8f12a-default-rtdb.europe-west1.firebasedatabase.app';
+export const DEFAULT_ROOM_CODE = 'rodina-8f12a-spolecna';
 
 let sdkPromise = null;
 let activeApp = null;
@@ -64,15 +65,24 @@ export function generateRoomCode() {
 }
 
 export function loadSyncConfig() {
-  let saved = { dbUrl: DEFAULT_FIREBASE_DB_URL, roomCode: '' };
+  let saved = { dbUrl: DEFAULT_FIREBASE_DB_URL, roomCode: DEFAULT_ROOM_CODE, disconnected: false };
   try {
     const raw = localStorage.getItem(SYNC_CONFIG_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      saved = {
-        dbUrl: normalizeDbUrl(parsed.dbUrl) || DEFAULT_FIREBASE_DB_URL,
-        roomCode: normalizeRoomCode(parsed.roomCode),
-      };
+      if (parsed.disconnected) {
+        saved = {
+          dbUrl: normalizeDbUrl(parsed.dbUrl) || DEFAULT_FIREBASE_DB_URL,
+          roomCode: '',
+          disconnected: true,
+        };
+      } else {
+        saved = {
+          dbUrl: normalizeDbUrl(parsed.dbUrl) || DEFAULT_FIREBASE_DB_URL,
+          roomCode: normalizeRoomCode(parsed.roomCode) || DEFAULT_ROOM_CODE,
+          disconnected: false,
+        };
+      }
     }
   } catch {
     // ignore storage errors
@@ -86,10 +96,12 @@ export function loadSyncConfig() {
     let changed = false;
     if (paramDb) {
       saved.dbUrl = paramDb;
+      saved.disconnected = false;
       changed = true;
     }
     if (paramRoom && paramRoom.length >= 12) {
       saved.roomCode = paramRoom;
+      saved.disconnected = false;
       changed = true;
     }
     if (changed) {
@@ -106,6 +118,7 @@ export function saveSyncConfig(cfg) {
   const clean = {
     dbUrl: normalizeDbUrl(cfg.dbUrl) || DEFAULT_FIREBASE_DB_URL,
     roomCode: normalizeRoomCode(cfg.roomCode),
+    disconnected: false,
   };
   try {
     localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(clean));
@@ -116,19 +129,22 @@ export function saveSyncConfig(cfg) {
 }
 
 export function clearSyncConfig() {
+  const clean = { dbUrl: DEFAULT_FIREBASE_DB_URL, roomCode: '', disconnected: true };
   try {
-    localStorage.removeItem(SYNC_CONFIG_KEY);
+    localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(clean));
   } catch {
     // ignore
   }
-  return { dbUrl: DEFAULT_FIREBASE_DB_URL, roomCode: '' };
+  return clean;
 }
 
 export function buildInviteUrl(dbUrl, roomCode) {
   const url = new URL(window.location.href);
   url.hash = '#kasicka';
   url.search = '';
-  url.searchParams.set('rodina', roomCode);
+  if (roomCode && roomCode !== DEFAULT_ROOM_CODE) {
+    url.searchParams.set('rodina', roomCode);
+  }
   if (dbUrl && dbUrl !== DEFAULT_FIREBASE_DB_URL) {
     url.searchParams.set('db', dbUrl);
   }
