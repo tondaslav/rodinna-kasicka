@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rodinna-kasicka-v4';
+const CACHE_NAME = 'rodinna-kasicka-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './base.css',
   './app.css',
   './sync.js',
+  './voice.js',
   './cotton.svg',
   './felt.svg',
   './manifest.webmanifest',
