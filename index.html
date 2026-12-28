@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./tokens.css" />
-  <link rel="stylesheet" href="./base.css" />
-  <link rel="stylesheet" href="./app.css" />
+  <link rel="stylesheet" href="./tokens.css?v=7" />
+  <link rel="stylesheet" href="./base.css?v=7" />
+  <link rel="stylesheet" href="./app.css?v=7" />
   <script>
     (function () {
       try {
@@ -27,57 +27,67 @@
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Přeskočit na obsah</a>
 
-  <!-- Calm Top Bar: Wordmark + Coral Groove Tabs -->
+  <!-- Calm Top Bar: Wordmark + Coral Groove Tabs + Role Lock -->
   <header class="topbar">
     <div class="wrap topbar-inner">
       <a href="#kasicka" class="wordmark" id="brand-home-link" aria-label="Rodinná kasička, přejít na hlavní přehled">Rodinná kasička</a>
 
-      <nav aria-label="Sekce aplikace">
-        <div class="groove" role="tablist" aria-label="Zobrazení kasičky">
-          <button
-            type="button"
-            role="tab"
-            id="tab-kasicka"
-            aria-controls="panel-kasicka"
-            aria-selected="true"
-            class="groove-tab"
-            data-tab="kasicka"
-          >
-            Zapsat
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-historie"
-            aria-controls="panel-historie"
-            aria-selected="false"
-            tabindex="-1"
-            class="groove-tab"
-            data-tab="historie"
-          >
-            Přehled
-          </button>
-          <button
-            type="button"
-            role="tab"
-            id="tab-nastaveni"
-            aria-controls="panel-nastaveni"
-            aria-selected="false"
-            tabindex="-1"
-            class="groove-tab"
-            data-tab="nastaveni"
-          >
-            Nastavení
-          </button>
-        </div>
-      </nav>
+      <div class="topbar-right">
+        <nav aria-label="Sekce aplikace">
+          <div class="groove" role="tablist" aria-label="Zobrazení kasičky">
+            <button
+              type="button"
+              role="tab"
+              id="tab-kasicka"
+              aria-controls="panel-kasicka"
+              aria-selected="true"
+              class="groove-tab"
+              data-tab="kasicka"
+            >
+              Zapsat
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-historie"
+              aria-controls="panel-historie"
+              aria-selected="false"
+              tabindex="-1"
+              class="groove-tab"
+              data-tab="historie"
+            >
+              Přehled
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-nastaveni"
+              aria-controls="panel-nastaveni"
+              aria-selected="false"
+              tabindex="-1"
+              class="groove-tab"
+              data-tab="nastaveni"
+            >
+              Nastavení
+            </button>
+          </div>
+        </nav>
+
+        <button type="button" id="btn-role-toggle" class="role-btn" data-role="open" aria-label="Nastavit nebo odemknout rodičovský režim">
+          <svg id="icon-role-lock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+          </svg>
+          <span id="role-btn-label">PIN</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main id="main-content" tabindex="-1" class="wrap workspace">
     <h1 class="visually-hidden">Rodinná kasička</h1>
 
-    <!-- TAB 1: ZAPSAT (Focused instant tally-mark screen + one-tap voice control) -->
+    <!-- TAB 1: ZAPSAT (Compact 6-name tally screen + one-tap voice control) -->
     <section
       id="panel-kasicka"
       role="tabpanel"
@@ -95,7 +105,7 @@
         </div>
       </div>
 
-      <!-- Single Big Tactile Voice Button -->
+      <!-- Single Big Tactile Voice Button (visible when user can add tallies) -->
       <button type="button" id="btn-voice-toggle" class="voice-trigger" aria-pressed="false">
         <span class="voice-mic-wrap" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -109,6 +119,12 @@
           <span id="btn-voice-sub" class="voice-trigger-sub">Klepněte a řekněte např. „Vilém čárka“</span>
         </span>
       </button>
+
+      <!-- Child / Viewer Lock Banner (shown when PIN is set and device is locked) -->
+      <div id="child-lock-bar" class="child-lock-bar hidden">
+        <span>Režim pro děti (jen prohlížení). Zapisovat čárky může jen rodič.</span>
+        <button type="button" id="btn-unlock-from-home" class="btn btn-card btn-compact">Odemknout (Rodič)</button>
+      </div>
 
       <!-- Smart Voice Feedback / Quick-Fix Strip -->
       <div id="voice-feedback" class="voice-feedback hidden" role="status" aria-live="polite">
@@ -132,8 +148,8 @@
         <button type="button" id="btn-undo-action" class="btn btn-card btn-compact hidden">Vrátit zpět</button>
       </div>
 
-      <div class="tally-foot">
-        <button type="button" id="btn-quick-add-member" class="btn btn-link btn-compact">+ Přidat člena rodiny</button>
+      <div id="tally-foot" class="tally-foot">
+        <button type="button" id="btn-quick-add-member" class="btn btn-link btn-compact">+ Upravit nebo přidat členy</button>
       </div>
     </section>
 
@@ -239,15 +255,86 @@
       </div>
     </section>
 
-    <!-- TAB 3: NASTAVENÍ (Sync, Members, Rate, Goal, Theme, Backup) -->
+    <!-- TAB 3: NASTAVENÍ (Permissions, Appearance, Admin-only Sync/Members/Rate/Backup) -->
     <section
       id="panel-nastaveni"
       role="tabpanel"
       aria-labelledby="tab-nastaveni"
       class="sheet hidden"
     >
+      <!-- Permissions & Parent PIN -->
+      <div id="permissions-section">
+        <div class="section-head">
+          <h2 class="section-title">Práva a rodičovský PIN</h2>
+          <span id="perm-status-badge" class="sync-state-label" data-sync-state="local">Bez PINu</span>
+        </div>
+
+        <p id="perm-description" class="section-note" style="margin-bottom: var(--space-md);">
+          Nastavte rodičovský PIN, aby si děti nemohly samy mazat čárky ani si je navzájem připisovat. Na mobilech dětí bude aplikace zamčená jen pro prohlížení.
+        </p>
+
+        <!-- Shown when device is locked (Child mode) -->
+        <div id="perm-locked-box" class="hidden" style="margin-bottom: var(--space-md);">
+          <button type="button" id="btn-unlock-from-settings" class="btn btn-ink">Odemknout rodičovský režim (PIN)</button>
+        </div>
+
+        <!-- Shown for Admin (or when no PIN is set yet) -->
+        <div id="perm-admin-box" class="form-grid">
+          <form id="form-set-pin" class="form-grid" novalidate aria-label="Nastavit rodičovský PIN">
+            <div class="field">
+              <label for="input-new-pin" class="field-label" id="label-new-pin">Rodičovský PIN (4 až 6 číslic)</label>
+              <div class="code-row">
+                <input
+                  type="password"
+                  id="input-new-pin"
+                  name="pin"
+                  inputmode="numeric"
+                  pattern="[0-9]{4,6}"
+                  minlength="4"
+                  maxlength="6"
+                  autocomplete="new-password"
+                  placeholder="Např. 4821"
+                  aria-describedby="pin-set-error"
+                  class="input"
+                />
+                <button type="submit" id="btn-save-pin" class="btn btn-ink">Nastavit PIN</button>
+              </div>
+              <span id="pin-set-error" class="field-feedback" role="alert"></span>
+            </div>
+          </form>
+
+          <label class="pin-toggle-row" id="wrap-kids-can-add">
+            <input type="checkbox" id="chk-kids-can-add" name="kidsCanAdd" />
+            <span>Povolit dětem přidávat čárky (mazání a nastavení zůstane jen pro rodiče)</span>
+          </label>
+
+          <div id="perm-active-actions" class="action-group hidden">
+            <button type="button" id="btn-lock-device" class="btn btn-card btn-compact">Zamknout toto zařízení (režim Dítě)</button>
+            <button type="button" id="btn-remove-pin" class="btn btn-danger-card btn-compact">Zrušit rodičovský PIN</button>
+          </div>
+
+          <p id="perm-feedback" class="field-feedback" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <!-- Appearance (available to everyone including kids) -->
+      <div class="sheet-section">
+        <div class="section-head">
+          <h2 class="section-title">Vzhled</h2>
+          <span class="section-note">Podle systému nebo ručně</span>
+        </div>
+
+        <div class="groove" role="group" aria-label="Barevný režim aplikace">
+          <button type="button" class="groove-tab" data-mode-choice="auto" aria-pressed="true">Automaticky</button>
+          <button type="button" class="groove-tab" data-mode-choice="light" aria-pressed="false">Světlý</button>
+          <button type="button" class="groove-tab" data-mode-choice="dark" aria-pressed="false">Tmavý</button>
+        </div>
+      </div>
+
+      <!-- Admin-Only Settings Wrapper (hidden in Child mode!) -->
+      <div id="admin-only-settings">
       <!-- Multi-device Live Sync (Firebase Spark Free) -->
-      <div id="sync-section">
+      <div id="sync-section" class="sheet-section">
         <div class="section-head">
           <h2 class="section-title">Propojení zařízení (živá synchronizace)</h2>
           <span id="sync-settings-badge" class="sync-state-label" data-sync-state="local">Nepřipojeno</span>
@@ -431,27 +518,13 @@
         </form>
       </div>
 
-      <!-- Appearance -->
-      <div class="sheet-section">
-        <div class="section-head">
-          <h2 class="section-title">Vzhled</h2>
-          <span class="section-note">Podle systému nebo ručně</span>
-        </div>
-
-        <div class="groove" role="group" aria-label="Barevný režim aplikace">
-          <button type="button" class="groove-tab" data-mode-choice="auto" aria-pressed="true">Automaticky</button>
-          <button type="button" class="groove-tab" data-mode-choice="light" aria-pressed="false">Světlý</button>
-          <button type="button" class="groove-tab" data-mode-choice="dark" aria-pressed="false">Tmavý</button>
-        </div>
-      </div>
-
       <!-- Backup & Transfer -->
       <div class="sheet-section">
         <div class="section-head">
           <h2 class="section-title">Záloha a přenos mezi telefony</h2>
         </div>
         <p class="section-note" style="margin-bottom: var(--space-md);">
-          Všechna data zůstávají v tomto prohlížeči bez serveru a bez poplatků. Pro přenos zálohy na jiné zařízení ji stáhněte nebo zkopírujte.
+          Zálohu můžete stáhnout jako soubor nebo zkopírovat.
         </p>
 
         <div class="action-group">
@@ -486,15 +559,54 @@
         </div>
         <button type="button" id="btn-open-reset" class="btn btn-danger-card btn-compact">Vymazat vše</button>
       </div>
+      </div><!-- /#admin-only-settings -->
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <span>Rodinná kasička</span>
-      <span>Data se ukládají lokálně v prohlížeči, bez fakturace a bez registrace.</span>
+      <span>Bez fakturace, živě propojeno pro celou rodinu.</span>
     </div>
   </footer>
+
+  <!-- MODAL 0: Parent PIN Unlock -->
+  <dialog id="dialog-pin" closedby="any" aria-labelledby="dialog-pin-title" class="dialog-sm">
+    <div class="modal-body">
+      <div class="modal-head">
+        <h1 id="dialog-pin-title" class="modal-title">Rodičovský režim (Admin)</h1>
+        <button type="button" data-close-dialog="dialog-pin" aria-label="Zavřít okno" class="btn btn-link btn-compact">Zavřít</button>
+      </div>
+
+      <p class="section-note">Zadejte rodičovský PIN pro odemknutí zapisování, mazání a nastavení na tomto zařízení.</p>
+
+      <form id="form-unlock-pin" class="form-grid" novalidate>
+        <div class="field">
+          <label for="unlock-pin-input" class="field-label">PIN (4 až 6 číslic)</label>
+          <input
+            type="password"
+            id="unlock-pin-input"
+            name="pin"
+            inputmode="numeric"
+            pattern="[0-9]{4,6}"
+            minlength="4"
+            maxlength="6"
+            required
+            autocomplete="current-password"
+            placeholder="••••"
+            aria-describedby="unlock-pin-error"
+            class="input"
+          />
+          <span id="unlock-pin-error" class="field-feedback is-error" role="alert"></span>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" data-close-dialog="dialog-pin" class="btn btn-card">Zrušit</button>
+          <button type="submit" class="btn btn-ink">Odemknout</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
 
   <!-- MODAL 1: Detailed Entry (Multiple words or note for a chosen member) -->
   <dialog id="dialog-entry" closedby="any" aria-labelledby="dialog-entry-title">
@@ -667,17 +779,18 @@
       syncApplySettlement,
       syncUndoSettlement,
       syncReplaceAll,
-    } from './sync.js';
+    } from './sync.js?v=7';
     import {
       createVoiceController,
       isSpeechSupported,
-    } from './voice.js';
+    } from './voice.js?v=7';
 
     (() => {
       'use strict';
 
       const STORAGE_KEY = 'rodinna_kasicka_v1';
       const MODE_KEY = 'rodinna_kasicka_mode';
+      const ADMIN_TOKEN_KEY = 'rodinna_kasicka_admin_hash_v1';
 
       const COLOR_SLOTS = [
         { key: 'chart-1', cssVar: 'var(--color-member-1)', label: 'Cihlová' },
@@ -707,15 +820,36 @@
           rateCzk: 5,
           goalTitle: 'Společná pizza nebo zmrzlina',
           goalAmount: 500,
+          pinHash: '',
+          kidsCanAdd: false,
           members: [
             { id: 'm-tata', name: 'Táta', colorKey: 'chart-1' },
             { id: 'm-mama', name: 'Máma', colorKey: 'chart-2' },
-            { id: 'm-kuba', name: 'Kuba', colorKey: 'chart-3' },
-            { id: 'm-eliska', name: 'Eliška', colorKey: 'chart-4' },
+            { id: 'm-vilem', name: 'Vilém', colorKey: 'chart-3' },
+            { id: 'm-kuba', name: 'Kuba', colorKey: 'chart-4' },
+            { id: 'm-eliska', name: 'Eliška', colorKey: 'chart-5' },
+            { id: 'm-honza', name: 'Honza', colorKey: 'chart-6' },
           ],
           entries: [],
           settlements: [],
         };
+      }
+
+      async function hashPin(pin) {
+        const input = `rodinna-kasicka-pin:${String(pin).trim()}`;
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+          return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Deterministic fallback if crypto.subtle unavailable (plain HTTP localhost)
+        let h1 = 0xdeadbeef;
+        let h2 = 0x41c6ce57;
+        for (let i = 0; i < input.length; i++) {
+          const ch = input.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        return `fb-${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`;
       }
 
       function makeId(prefix) {
@@ -774,6 +908,8 @@
         const goalTitle = typeof raw.goalTitle === 'string' && raw.goalTitle.trim()
           ? raw.goalTitle.trim().slice(0, 60)
           : def.goalTitle;
+        const pinHash = typeof raw.pinHash === 'string' ? raw.pinHash.slice(0, 128) : '';
+        const kidsCanAdd = raw.kidsCanAdd === true;
 
         const members = Array.isArray(raw.members)
           ? raw.members
@@ -816,7 +952,7 @@
               }))
           : [];
 
-        return { version: 1, rateCzk, goalTitle, goalAmount, members, entries, settlements };
+        return { version: 1, rateCzk, goalTitle, goalAmount, pinHash, kidsCanAdd, members, entries, settlements };
       }
 
       function loadState() {
@@ -838,6 +974,12 @@
       }
 
       let state = loadState();
+      let unlockedPinHash = '';
+      try {
+        unlockedPinHash = localStorage.getItem(ADMIN_TOKEN_KEY) || '';
+      } catch {
+        unlockedPinHash = '';
+      }
       let activeTab = 'kasicka';
       let historyLimit = 25;
       let lastUndoFn = null;
@@ -845,6 +987,35 @@
       let pendingConfirmCallback = null;
       let newMemberColor = COLOR_SLOTS[0].key;
       let editMemberColor = COLOR_SLOTS[0].key;
+
+      function saveUnlockedPinHash(hash) {
+        unlockedPinHash = hash || '';
+        try {
+          if (unlockedPinHash) {
+            localStorage.setItem(ADMIN_TOKEN_KEY, unlockedPinHash);
+          } else {
+            localStorage.removeItem(ADMIN_TOKEN_KEY);
+          }
+        } catch {
+          // ignore storage errors
+        }
+      }
+
+      function hasPin() {
+        return Boolean(state.pinHash);
+      }
+
+      function isAdmin() {
+        return !state.pinHash || unlockedPinHash === state.pinHash;
+      }
+
+      function canAddTally() {
+        return isAdmin() || state.kidsCanAdd === true;
+      }
+
+      function canDeleteOrManage() {
+        return isAdmin();
+      }
 
       // Tabs & URL hash sync
       const tabButtons = Array.from(document.querySelectorAll('[role="tab"]'));
@@ -939,6 +1110,9 @@
       applyMode(getSavedMode());
 
       // DOM refs
+      const elBtnRoleToggle = document.getElementById('btn-role-toggle');
+      const elIconRoleLock = document.getElementById('icon-role-lock');
+      const elRoleBtnLabel = document.getElementById('role-btn-label');
       const elTotalUnpaidCzk = document.getElementById('total-unpaid-czk');
       const elTotalUnpaidMeta = document.getElementById('total-unpaid-meta');
       const elOverviewUnpaidCzk = document.getElementById('overview-unpaid-czk');
@@ -947,8 +1121,12 @@
       const elGoalTitle = document.getElementById('goal-title-display');
       const elGoalProgressText = document.getElementById('goal-progress-text');
       const elGoalProgressBar = document.getElementById('goal-progress-bar');
+      const elChildLockBar = document.getElementById('child-lock-bar');
+      const elBtnUnlockFromHome = document.getElementById('btn-unlock-from-home');
       const elFamilyLedger = document.getElementById('family-ledger');
       const elLedgerEmpty = document.getElementById('ledger-empty');
+      const elBtnGoAddMember = document.getElementById('btn-go-add-member');
+      const elTallyFoot = document.getElementById('tally-foot');
       const elUndoStrip = document.getElementById('undo-strip');
       const elUndoMessage = document.getElementById('undo-message');
       const elBtnUndoAction = document.getElementById('btn-undo-action');
@@ -978,7 +1156,25 @@
       const elSettlementsList = document.getElementById('settlements-list');
       const elSettlementsEmpty = document.getElementById('settlements-empty');
 
-      // Nastavení refs
+      // Permissions & Nastavení refs
+      const elPermStatusBadge = document.getElementById('perm-status-badge');
+      const elPermDescription = document.getElementById('perm-description');
+      const elPermLockedBox = document.getElementById('perm-locked-box');
+      const elBtnUnlockFromSettings = document.getElementById('btn-unlock-from-settings');
+      const elPermAdminBox = document.getElementById('perm-admin-box');
+      const formSetPin = document.getElementById('form-set-pin');
+      const elInputNewPin = document.getElementById('input-new-pin');
+      const elLabelNewPin = document.getElementById('label-new-pin');
+      const elPinSetErr = document.getElementById('pin-set-error');
+      const elBtnSavePin = document.getElementById('btn-save-pin');
+      const elWrapKidsCanAdd = document.getElementById('wrap-kids-can-add');
+      const elChkKidsCanAdd = document.getElementById('chk-kids-can-add');
+      const elPermActiveActions = document.getElementById('perm-active-actions');
+      const elBtnLockDevice = document.getElementById('btn-lock-device');
+      const elBtnRemovePin = document.getElementById('btn-remove-pin');
+      const elPermFeedback = document.getElementById('perm-feedback');
+      const elAdminOnlySettings = document.getElementById('admin-only-settings');
+
       const elAdminMembersList = document.getElementById('admin-members-list');
       const formAddMember = document.getElementById('form-add-member');
       const elNewMemberName = document.getElementById('new-member-name');
@@ -997,6 +1193,11 @@
       const elImportError = document.getElementById('import-error');
 
       // Dialog refs
+      const dlgPin = document.getElementById('dialog-pin');
+      const formUnlockPin = document.getElementById('form-unlock-pin');
+      const elUnlockPinInput = document.getElementById('unlock-pin-input');
+      const elUnlockPinErr = document.getElementById('unlock-pin-error');
+
       const dlgEntry = document.getElementById('dialog-entry');
       const formEntry = document.getElementById('form-entry');
       const elEntryMember = document.getElementById('entry-member');
@@ -1217,6 +1418,10 @@
       }
 
       function addSwearEntry(memberId, count, note = '') {
+        if (!canAddTally()) {
+          openPinDialog();
+          return;
+        }
         const member = state.members.find((m) => m.id === memberId);
         if (!member) return;
         const amountCzk = count * state.rateCzk;
@@ -1236,16 +1441,23 @@
         if (isSyncActive()) safeSync(syncPutEntry(entry));
 
         const notePart = entry.note ? `, „${entry.note}“` : '';
-        showUndoStatus(`${member.name}: +${formatTallies(count)} (${formatCzk(amountCzk)})${notePart}.`, () => {
-          state.entries = state.entries.filter((item) => item.id !== entry.id);
-          saveState();
-          render();
-          if (isSyncActive()) safeSync(syncDeleteEntry(entry.id));
-          showUndoStatus(`Zápis pro ${member.name} byl vrácen zpět.`);
-        });
+        const undoFn = canDeleteOrManage()
+          ? () => {
+              state.entries = state.entries.filter((item) => item.id !== entry.id);
+              saveState();
+              render();
+              if (isSyncActive()) safeSync(syncDeleteEntry(entry.id));
+              showUndoStatus(`Zápis pro ${member.name} byl vrácen zpět.`);
+            }
+          : null;
+        showUndoStatus(`${member.name}: +${formatTallies(count)} (${formatCzk(amountCzk)})${notePart}.`, undoFn);
       }
 
       function deleteEntry(entryId) {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         const idx = state.entries.findIndex((e) => e.id === entryId);
         if (idx === -1) return;
         const [removed] = state.entries.splice(idx, 1);
@@ -1308,6 +1520,7 @@
           elBtnVoiceToggle.disabled = true;
           return;
         }
+        elBtnVoiceToggle.disabled = false;
         const listening = elBtnVoiceToggle.getAttribute('aria-pressed') === 'true';
         if (listening) {
           elBtnVoiceTitle.textContent = 'Poslouchám… mluvte teď';
@@ -1318,6 +1531,75 @@
         }
       }
 
+      function renderPermissions() {
+        const pinActive = hasPin();
+        const admin = isAdmin();
+        const canAdd = canAddTally();
+
+        // Top-bar role button
+        if (!pinActive) {
+          elBtnRoleToggle.dataset.role = 'open';
+          elRoleBtnLabel.textContent = 'PIN';
+          elBtnRoleToggle.setAttribute('aria-label', 'Nastavit rodičovský PIN');
+          elIconRoleLock.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+        } else if (admin) {
+          elBtnRoleToggle.dataset.role = 'admin';
+          elRoleBtnLabel.textContent = 'Rodič';
+          elBtnRoleToggle.setAttribute('aria-label', 'Rodičovský režim aktivní, klepnutím zamknete pro děti');
+          elIconRoleLock.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+        } else {
+          elBtnRoleToggle.dataset.role = 'child';
+          elRoleBtnLabel.textContent = 'Dítě';
+          elBtnRoleToggle.setAttribute('aria-label', 'Zamčeno v režimu pro děti, klepnutím odemknete rodičovský PIN');
+          elIconRoleLock.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+        }
+
+        // Home screen controls
+        elBtnVoiceToggle.classList.toggle('hidden', !canAdd);
+        if (!canAdd && typeof voiceController !== 'undefined' && voiceController.isListening()) {
+          voiceController.stop();
+        }
+        elChildLockBar.classList.toggle('hidden', admin);
+        if (!admin) {
+          const lockText = elChildLockBar.querySelector('span');
+          if (lockText) {
+            lockText.textContent = canAdd
+              ? 'Režim pro děti. Můžete přidávat čárky, mazání a nastavení je jen pro rodiče.'
+              : 'Režim pro děti (jen prohlížení). Zapisovat čárky může jen rodič.';
+          }
+        }
+        elTallyFoot.classList.toggle('hidden', !admin);
+        elBtnSyncQuick.classList.toggle('hidden', !admin);
+        elBtnGoAddMember.classList.toggle('hidden', !admin);
+
+        // Přehled payout button
+        elBtnOpenSettle.classList.toggle('hidden', !admin);
+
+        // Settings permissions & admin-only wrapper
+        elAdminOnlySettings.classList.toggle('hidden', !admin);
+        elPermLockedBox.classList.toggle('hidden', admin);
+        elPermAdminBox.classList.toggle('hidden', !admin);
+        elPermActiveActions.classList.toggle('hidden', !(pinActive && admin));
+        elWrapKidsCanAdd.classList.toggle('hidden', !pinActive);
+        elChkKidsCanAdd.checked = state.kidsCanAdd === true;
+        elLabelNewPin.textContent = pinActive ? 'Změnit rodičovský PIN (4 až 6 číslic)' : 'Rodičovský PIN (4 až 6 číslic)';
+        elBtnSavePin.textContent = pinActive ? 'Změnit PIN' : 'Nastavit PIN';
+
+        if (!pinActive) {
+          elPermStatusBadge.dataset.syncState = 'local';
+          elPermStatusBadge.textContent = 'Bez PINu';
+          elPermDescription.textContent = 'Nastavte rodičovský PIN, aby si děti nemohly samy mazat čárky ani si je navzájem připisovat. Na mobilech dětí bude aplikace zamčená jen pro prohlížení.';
+        } else if (admin) {
+          elPermStatusBadge.dataset.syncState = 'connected';
+          elPermStatusBadge.textContent = 'Rodič (odemčeno)';
+          elPermDescription.textContent = 'Rodičovský PIN je aktivní. Toto zařízení má plná práva. Ostatní telefony v rodině se automaticky zamknou v režimu Dítě.';
+        } else {
+          elPermStatusBadge.dataset.syncState = 'error';
+          elPermStatusBadge.textContent = 'Režim Dítě (zamčeno)';
+          elPermDescription.textContent = 'Toto zařízení je zamčeno v režimu pro děti. Pro mazání čárek, vyplacení kasičky nebo úpravu členů odemkněte rodičovský režim.';
+        }
+      }
+
       function buildTallyMarksNode(count) {
         const wrap = document.createElement('div');
         wrap.className = 'tally-marks';
@@ -1325,14 +1607,14 @@
         if (count <= 0) return wrap;
 
         const svgNS = 'http://www.w3.org/2000/svg';
-        const shown = Math.min(15, count);
+        const shown = Math.min(10, count);
         const fullGroups = Math.floor(shown / 5);
         const rem = shown % 5;
 
         const makeGroupSvg = (n) => {
           const svg = document.createElementNS(svgNS, 'svg');
-          svg.setAttribute('width', '28');
-          svg.setAttribute('height', '16');
+          svg.setAttribute('width', '22');
+          svg.setAttribute('height', '14');
           svg.setAttribute('viewBox', '0 0 28 16');
           const bars = Math.min(4, n);
           for (let i = 0; i < bars; i++) {
@@ -1343,7 +1625,7 @@
             line.setAttribute('x2', String(x));
             line.setAttribute('y2', '14');
             line.setAttribute('stroke', 'currentColor');
-            line.setAttribute('stroke-width', '2');
+            line.setAttribute('stroke-width', '2.2');
             line.setAttribute('stroke-linecap', 'round');
             svg.appendChild(line);
           }
@@ -1354,7 +1636,7 @@
             slash.setAttribute('x2', '26');
             slash.setAttribute('y2', '4');
             slash.setAttribute('stroke', 'currentColor');
-            slash.setAttribute('stroke-width', '2');
+            slash.setAttribute('stroke-width', '2.2');
             slash.setAttribute('stroke-linecap', 'round');
             svg.appendChild(slash);
           }
@@ -1367,10 +1649,10 @@
         if (rem > 0) {
           wrap.appendChild(makeGroupSvg(rem));
         }
-        if (count > 15) {
+        if (count > 10) {
           const extra = document.createElement('span');
           extra.className = 'tally-extra';
-          extra.textContent = `+${czNumberFmt.format(count - 15)}`;
+          extra.textContent = `+${czNumberFmt.format(count - 10)}`;
           wrap.appendChild(extra);
         }
         return wrap;
@@ -1378,6 +1660,7 @@
 
       function render() {
         const stats = computeStats();
+        renderPermissions();
 
         // Tab 1: Zapsat compact header
         elTotalUnpaidCzk.textContent = formatCzk(stats.unpaidCzk);
@@ -1388,7 +1671,7 @@
         // Tab 2: Přehled (Pot, Goal, Summary, History, Lifetime, Settlements)
         elOverviewUnpaidCzk.textContent = formatCzk(stats.unpaidCzk);
         elOverviewUnpaidMeta.textContent = `${formatTallies(stats.unpaidWords)}, sazba ${formatCzk(state.rateCzk)} za slovo`;
-        elBtnOpenSettle.disabled = stats.unpaidCzk <= 0;
+        elBtnOpenSettle.disabled = stats.unpaidCzk <= 0 || !canDeleteOrManage();
 
         elGoalTitle.textContent = state.goalTitle;
         const pct = state.goalAmount > 0 ? Math.min(100, Math.round((stats.unpaidCzk / state.goalAmount) * 100)) : 0;
@@ -1427,8 +1710,8 @@
         elFamilyLedger.classList.remove('hidden');
         elLedgerEmpty.classList.add('hidden');
 
-        const rows = Array.from(stats.byMember.values())
-          .sort((a, b) => b.unpaidCzk - a.unpaidCzk || b.unpaidWords - a.unpaidWords);
+        const canAdd = canAddTally();
+        const rows = Array.from(stats.byMember.values());
 
         rows.forEach((rec) => {
           const { member } = rec;
@@ -1442,40 +1725,64 @@
           const personTop = document.createElement('div');
           personTop.className = 'ledger-person-top';
 
+          const swatch = document.createElement('span');
+          swatch.className = 'member-swatch';
+          swatch.setAttribute('aria-hidden', 'true');
+
           const nameEl = document.createElement('span');
           nameEl.className = 'ledger-name';
           nameEl.textContent = member.name;
 
+          personTop.append(swatch, nameEl);
+
+          const sub = document.createElement('div');
+          sub.className = 'ledger-sub';
+
           const wordsEl = document.createElement('span');
           wordsEl.className = 'ledger-words';
           wordsEl.textContent = formatTallies(rec.unpaidWords);
+          sub.appendChild(wordsEl);
 
-          personTop.append(nameEl, wordsEl);
-          person.append(personTop, buildTallyMarksNode(rec.unpaidWords));
+          if (canAdd) {
+            const amountInline = document.createElement('span');
+            amountInline.className = 'ledger-amount';
+            amountInline.textContent = formatCzk(rec.unpaidCzk);
+            sub.appendChild(amountInline);
+          }
 
-          const amount = document.createElement('span');
-          amount.className = 'ledger-amount';
-          amount.textContent = formatCzk(rec.unpaidCzk);
+          if (rec.unpaidWords > 0) {
+            sub.appendChild(buildTallyMarksNode(rec.unpaidWords));
+          }
 
-          const actions = document.createElement('div');
-          actions.className = 'ledger-actions';
+          person.append(personTop, sub);
 
-          const addBtn = document.createElement('button');
-          addBtn.type = 'button';
-          addBtn.className = 'btn btn-ink';
-          addBtn.setAttribute('aria-label', `Zapsat čárku (${formatCzk(state.rateCzk)}) pro ${member.name}`);
-          addBtn.textContent = '+ Čárka';
-          addBtn.addEventListener('click', () => addSwearEntry(member.id, 1));
+          if (canAdd) {
+            const actions = document.createElement('div');
+            actions.className = 'ledger-actions';
 
-          const noteBtn = document.createElement('button');
-          noteBtn.type = 'button';
-          noteBtn.className = 'btn btn-card btn-more-dots';
-          noteBtn.setAttribute('aria-label', `Zapsat více čárek nebo poznámku pro ${member.name}`);
-          noteBtn.textContent = '…';
-          noteBtn.addEventListener('click', () => openEntryDialog(member.id));
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'btn btn-ink';
+            addBtn.setAttribute('aria-label', `Zapsat čárku (${formatCzk(state.rateCzk)}) pro ${member.name}`);
+            addBtn.textContent = '+ Čárka';
+            addBtn.addEventListener('click', () => addSwearEntry(member.id, 1));
 
-          actions.append(addBtn, noteBtn);
-          li.append(person, amount, actions);
+            const noteBtn = document.createElement('button');
+            noteBtn.type = 'button';
+            noteBtn.className = 'btn btn-card btn-more-dots';
+            noteBtn.setAttribute('aria-label', `Zapsat více čárek nebo poznámku pro ${member.name}`);
+            noteBtn.textContent = '…';
+            noteBtn.addEventListener('click', () => openEntryDialog(member.id));
+
+            actions.append(addBtn, noteBtn);
+            li.append(person, actions);
+          } else {
+            const amountRight = document.createElement('span');
+            amountRight.className = 'ledger-amount';
+            amountRight.textContent = formatCzk(rec.unpaidCzk);
+            li.append(person, amountRight);
+          }
+
           elFamilyLedger.appendChild(li);
         });
       }
@@ -1564,6 +1871,7 @@
       function renderHistory() {
         const memberFilter = elFilterMember.value;
         const query = elFilterSearch.value.trim().toLowerCase();
+        const allowDelete = canDeleteOrManage();
 
         const filtered = state.entries.filter((entry) => {
           if (memberFilter !== 'all' && entry.memberId !== memberFilter) return false;
@@ -1588,7 +1896,7 @@
         elHistoryEmpty.classList.add('hidden');
 
         filtered.slice(0, historyLimit).forEach((entry) => {
-          elHistoryList.appendChild(createEntryRow(entry, true));
+          elHistoryList.appendChild(createEntryRow(entry, allowDelete));
         });
 
         if (filtered.length > historyLimit) {
@@ -1740,6 +2048,151 @@
         });
       }
 
+      // Parent PIN Dialog & Permissions Controls
+      function openPinDialog() {
+        if (!hasPin()) {
+          switchTab('nastaveni');
+          elInputNewPin.focus();
+          return;
+        }
+        elUnlockPinInput.value = '';
+        setFieldError(elUnlockPinInput, elUnlockPinErr, '');
+        dlgPin.showModal();
+        elUnlockPinInput.focus();
+      }
+
+      function validatePinField(input, errEl) {
+        const val = input.value.trim();
+        if (!/^\d{4,6}$/.test(val)) {
+          setFieldError(input, errEl, 'Zadejte 4 až 6 číslic (jen čísla 0 až 9).');
+          return null;
+        }
+        setFieldError(input, errEl, '');
+        return val;
+      }
+
+      async function syncConfigWithPinHint(successMessage) {
+        elPermFeedback.classList.remove('is-error');
+        elPermFeedback.textContent = successMessage;
+        if (!isSyncActive()) return;
+        try {
+          await syncPutConfig(state);
+        } catch {
+          elPermFeedback.classList.add('is-error');
+          elPermFeedback.textContent = 'Uloženo v tomto telefonu. Pro synchronizaci PINu na ostatní mobily aktualizujte pravidla ve Firebase Console (tlačítko Zkopírovat bezpečnostní pravidla níže).';
+        }
+      }
+
+      elBtnRoleToggle.addEventListener('click', () => {
+        if (!hasPin()) {
+          switchTab('nastaveni');
+          elInputNewPin.focus();
+          return;
+        }
+        if (isAdmin()) {
+          saveUnlockedPinHash('');
+          render();
+          showUndoStatus('Zařízení bylo zamčeno do režimu Dítě.');
+        } else {
+          openPinDialog();
+        }
+      });
+
+      elBtnUnlockFromHome.addEventListener('click', openPinDialog);
+      elBtnUnlockFromSettings.addEventListener('click', openPinDialog);
+
+      elUnlockPinInput.addEventListener('input', () => {
+        if (elUnlockPinInput.getAttribute('aria-invalid') === 'true') {
+          setFieldError(elUnlockPinInput, elUnlockPinErr, '');
+        }
+      });
+
+      formUnlockPin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pin = validatePinField(elUnlockPinInput, elUnlockPinErr);
+        if (!pin) {
+          elUnlockPinInput.focus();
+          return;
+        }
+        const hashed = await hashPin(pin);
+        if (hashed !== state.pinHash) {
+          setFieldError(elUnlockPinInput, elUnlockPinErr, 'Nesprávný PIN. Zkuste to znovu.');
+          elUnlockPinInput.select();
+          return;
+        }
+        saveUnlockedPinHash(hashed);
+        dlgPin.close();
+        render();
+        showUndoStatus('Rodičovský režim byl odemčen.');
+      });
+
+      elInputNewPin.addEventListener('input', () => {
+        if (elInputNewPin.getAttribute('aria-invalid') === 'true') {
+          validatePinField(elInputNewPin, elPinSetErr);
+        }
+      });
+
+      formSetPin.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
+        const pin = validatePinField(elInputNewPin, elPinSetErr);
+        if (!pin) {
+          elInputNewPin.focus();
+          return;
+        }
+        const hashed = await hashPin(pin);
+        state.pinHash = hashed;
+        saveUnlockedPinHash(hashed);
+        saveState();
+        elInputNewPin.value = '';
+        render();
+        await syncConfigWithPinHint('Rodičovský PIN byl nastaven. Ostatní mobily v rodině se zamknou v režimu Dítě.');
+      });
+
+      elChkKidsCanAdd.addEventListener('change', async () => {
+        if (!canDeleteOrManage()) {
+          elChkKidsCanAdd.checked = state.kidsCanAdd === true;
+          openPinDialog();
+          return;
+        }
+        state.kidsCanAdd = elChkKidsCanAdd.checked;
+        saveState();
+        render();
+        await syncConfigWithPinHint(
+          state.kidsCanAdd
+            ? 'Děti nyní mohou přidávat čárky (mazání a nastavení zůstává jen pro rodiče).'
+            : 'Děti mají režim jen pro prohlížení (bez přidávání i mazání).'
+        );
+      });
+
+      elBtnLockDevice.addEventListener('click', () => {
+        if (!hasPin()) return;
+        saveUnlockedPinHash('');
+        render();
+        switchTab('kasicka');
+        showUndoStatus('Zařízení je nyní zamčeno v režimu Dítě.');
+      });
+
+      elBtnRemovePin.addEventListener('click', () => {
+        if (!canDeleteOrManage() || !hasPin()) return;
+        openConfirm({
+          title: 'Zrušit rodičovský PIN?',
+          body: 'Aplikace se odemkne na všech zařízeních v rodině a každý bude moci přidávat i mazat čárky.',
+          okLabel: 'Zrušit PIN',
+          onConfirm: async () => {
+            state.pinHash = '';
+            state.kidsCanAdd = false;
+            saveUnlockedPinHash('');
+            saveState();
+            render();
+            await syncConfigWithPinHint('Rodičovský PIN byl zrušen. Aplikace je odemčena pro všechny.');
+          },
+        });
+      });
+
       // Add Member Inline Form (Nastavení)
       function validateNewMemberName() {
         const val = elNewMemberName.value.trim();
@@ -1761,6 +2214,10 @@
 
       formAddMember.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         if (!validateNewMemberName()) {
           elNewMemberName.focus();
           return;
@@ -1779,6 +2236,10 @@
 
       // Edit Member Modal
       function openEditMemberDialog(member) {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         elEditMemberId.value = member.id;
         elEditMemberName.value = member.name;
         editMemberColor = member.colorKey;
@@ -1813,6 +2274,11 @@
 
       formEditMember.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canDeleteOrManage()) {
+          dlgEditMember.close();
+          openPinDialog();
+          return;
+        }
         if (!validateEditMemberName()) {
           elEditMemberName.focus();
           return;
@@ -1855,6 +2321,10 @@
       }
 
       function openEntryDialog(preselectedMemberId) {
+        if (!canAddTally()) {
+          openPinDialog();
+          return;
+        }
         if (state.members.length === 0) return;
         elEntryMember.textContent = '';
         state.members.forEach((m) => {
@@ -1890,6 +2360,11 @@
 
       formEntry.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canAddTally()) {
+          dlgEntry.close();
+          openPinDialog();
+          return;
+        }
         if (!validateEntryCount()) {
           elEntryCount.focus();
           return;
@@ -1903,6 +2378,10 @@
 
       // Settle Modal
       function openSettleDialog() {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         const stats = computeStats();
         if (stats.unpaidCzk <= 0) return;
 
@@ -1929,6 +2408,11 @@
 
       formSettle.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canDeleteOrManage()) {
+          dlgSettle.close();
+          openPinDialog();
+          return;
+        }
         const stats = computeStats();
         if (stats.unpaidCzk <= 0) {
           dlgSettle.close();
@@ -2002,6 +2486,10 @@
 
       formSettings.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         const rate = validatePositiveInt(elSettingRate, elSettingRateErr, 1, 10000, 'Cena za slovo');
         if (rate === null) { elSettingRate.focus(); return; }
         const goalAmt = validatePositiveInt(elSettingGoalAmount, elSettingGoalAmountErr, 5, 1000000, 'Cílová částka');
@@ -2018,6 +2506,10 @@
 
       // Backup & Import
       document.getElementById('btn-export-json').addEventListener('click', () => {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -2031,6 +2523,10 @@
       });
 
       document.getElementById('btn-copy-json').addEventListener('click', async () => {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         const payload = JSON.stringify(state);
         try {
           await navigator.clipboard.writeText(payload);
@@ -2044,6 +2540,10 @@
       });
 
       function applyImportedJson(text) {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         try {
           const parsed = JSON.parse(text);
           if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.members)) {
@@ -2081,12 +2581,17 @@
       });
 
       document.getElementById('btn-open-reset').addEventListener('click', () => {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         openConfirm({
           title: 'Vymazat všechna data?',
           body: 'Smaže celou historii zápisů, skóre i minulá vyplacení a obnoví výchozí prázdnou kasičku.',
           okLabel: 'Vymazat vše',
           onConfirm: () => {
             state = createDefaultState();
+            saveUnlockedPinHash('');
             saveState();
             render();
             if (isSyncActive()) safeSync(syncReplaceAll(state));
@@ -2123,6 +2628,10 @@
       }
 
       elBtnSyncQuick.addEventListener('click', () => {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         if (syncConfig.dbUrl && syncConfig.roomCode && syncConfig.roomCode.length >= 12) {
           shareOrCopyInviteLink(true);
         } else {
@@ -2148,6 +2657,10 @@
 
       formSync.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         elSyncFormFeedback.textContent = '';
 
         const cleanUrl = normalizeDbUrl(elSyncDbUrl.value);
@@ -2181,6 +2694,10 @@
       });
 
       elBtnDisconnectSync.addEventListener('click', async () => {
+        if (!canDeleteOrManage()) {
+          openPinDialog();
+          return;
+        }
         await disconnectSync();
         syncConfig = clearSyncConfig();
         elSyncDbUrl.value = DEFAULT_FIREBASE_DB_URL || '';
@@ -2191,7 +2708,7 @@
 
       elBtnCopyRules.addEventListener('click', async () => {
         try {
-          const res = await fetch('./database.rules.json');
+          const res = await fetch('./database.rules.json?v=7', { cache: 'no-cache' });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const rulesText = await res.text();
           await navigator.clipboard.writeText(rulesText);
@@ -2228,7 +2745,15 @@
         getMembers: () => state.members,
         onCommand: (cmd) => {
           hideVoiceFeedback();
+          if (!canAddTally()) {
+            openPinDialog();
+            return;
+          }
           if (cmd.type === 'undo') {
+            if (!canDeleteOrManage()) {
+              showVoiceFeedback('Vrácení zápisu zpět vyžaduje rodičovský PIN.', { isError: true });
+              return;
+            }
             if (typeof lastUndoFn === 'function') {
               const fn = lastUndoFn;
               lastUndoFn = null;
@@ -2247,33 +2772,34 @@
 
           if (cmd.type === 'unknown-member') {
             const name = cmd.suggestedName.slice(0, 24);
-            showVoiceFeedback(`Slyšel jsem „${cmd.transcript}“, ale „${name}“ ještě není v rodině.`, {
-              actions: [
-                {
-                  label: `Přidat „${name}“ a zapsat ${formatTallies(cmd.count)}`,
-                  primary: true,
-                  onClick: () => {
-                    const created = {
-                      id: makeId('m'),
-                      name,
-                      colorKey: COLOR_SLOTS[state.members.length % COLOR_SLOTS.length].key,
-                    };
-                    state.members.push(created);
-                    saveState();
-                    if (isSyncActive()) safeSync(syncPutMember(created, state.members.length - 1));
-                    hideVoiceFeedback();
-                    addSwearEntry(created.id, cmd.count, '');
-                  },
+            const actions = [];
+            if (canDeleteOrManage()) {
+              actions.push({
+                label: `Přidat „${name}“ a zapsat ${formatTallies(cmd.count)}`,
+                primary: true,
+                onClick: () => {
+                  const created = {
+                    id: makeId('m'),
+                    name,
+                    colorKey: COLOR_SLOTS[state.members.length % COLOR_SLOTS.length].key,
+                  };
+                  state.members.push(created);
+                  saveState();
+                  if (isSyncActive()) safeSync(syncPutMember(created, state.members.length - 1));
+                  hideVoiceFeedback();
+                  addSwearEntry(created.id, cmd.count, '');
                 },
-                {
-                  label: 'Zkusit znovu',
-                  onClick: () => {
-                    hideVoiceFeedback();
-                    voiceController.start();
-                  },
-                },
-              ],
+              });
+            }
+            actions.push({
+              label: 'Zkusit znovu',
+              primary: !canDeleteOrManage(),
+              onClick: () => {
+                hideVoiceFeedback();
+                voiceController.start();
+              },
             });
+            showVoiceFeedback(`Slyšel jsem „${cmd.transcript}“, ale „${name}“ ještě není v rodině.`, { actions });
           }
         },
         onInterim: (text) => {
@@ -2326,6 +2852,10 @@
       });
 
       elBtnVoiceToggle.addEventListener('click', () => {
+        if (!canAddTally()) {
+          openPinDialog();
+          return;
+        }
         if (voiceController.isListening()) {
           voiceController.stop();
         } else {
@@ -2335,7 +2865,7 @@
 
       // Navigation helpers & filters
       elBtnOpenSettle.addEventListener('click', openSettleDialog);
-      document.getElementById('btn-go-add-member').addEventListener('click', () => {
+      elBtnGoAddMember.addEventListener('click', () => {
         switchTab('nastaveni');
         elNewMemberName.focus();
       });
@@ -2352,10 +2882,22 @@
       });
       elBtnShowMoreHistory.addEventListener('click', () => { historyLimit += 25; renderHistory(); });
 
-      // Service Worker registration
+      // Service Worker registration with automatic reload when a newer version takes control
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        let swReloading = false;
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (hadController && !swReloading) {
+            swReloading = true;
+            window.location.reload();
+          }
+        });
         window.addEventListener('load', () => {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js?v=7')
+            .then((reg) => {
+              if (reg && typeof reg.update === 'function') reg.update().catch(() => {});
+            })
+            .catch(() => {});
         });
       }
 

@@ -188,13 +188,19 @@ function stateToRoomPayload(state) {
     };
   });
 
+  const configObj = {
+    rateCzk: state.rateCzk,
+    goalTitle: state.goalTitle,
+    goalAmount: state.goalAmount,
+    updatedAt: Date.now(),
+  };
+  if (state.pinHash) {
+    configObj.pinHash = state.pinHash;
+    configObj.kidsCanAdd = state.kidsCanAdd === true;
+  }
+
   return {
-    config: {
-      rateCzk: state.rateCzk,
-      goalTitle: state.goalTitle,
-      goalAmount: state.goalAmount,
-      updatedAt: Date.now(),
-    },
+    config: configObj,
     members: membersMap,
     entries: entriesMap,
     settlements: settlementsMap,
@@ -219,6 +225,8 @@ function roomPayloadToState(val) {
     rateCzk: Number.isInteger(cfg.rateCzk) ? cfg.rateCzk : 5,
     goalTitle: typeof cfg.goalTitle === 'string' && cfg.goalTitle.trim() ? cfg.goalTitle : 'Společná pizza nebo zmrzlina',
     goalAmount: Number.isInteger(cfg.goalAmount) ? cfg.goalAmount : 500,
+    pinHash: typeof cfg.pinHash === 'string' ? cfg.pinHash : '',
+    kidsCanAdd: cfg.kidsCanAdd === true,
     members: membersArr,
     entries: entriesArr,
     settlements: settlementsArr,
@@ -386,12 +394,17 @@ export async function syncDeleteMember(memberId) {
 export async function syncPutConfig(state) {
   const ctx = await getDbTools();
   if (!ctx) return;
-  await ctx.dbMod.set(ctx.dbMod.ref(ctx.db, `rooms/${ctx.room}/config`), {
+  const payload = {
     rateCzk: state.rateCzk,
     goalTitle: state.goalTitle,
     goalAmount: state.goalAmount,
     updatedAt: Date.now(),
-  });
+  };
+  if (state.pinHash) {
+    payload.pinHash = state.pinHash;
+    payload.kidsCanAdd = state.kidsCanAdd === true;
+  }
+  await ctx.dbMod.set(ctx.dbMod.ref(ctx.db, `rooms/${ctx.room}/config`), payload);
 }
 
 export async function syncApplySettlement(settlement, affectedEntryIds) {
